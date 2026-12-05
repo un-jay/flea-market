@@ -47,11 +47,11 @@
                             画像を選択する
                             <input type="file" id="item_img" class="form-item__input" name="item_image">
                         </label>
-                        <div class="form-item__error">
-                            @error('item_image')
-                                {{ $message }}
-                            @enderror
-                        </div>
+                    </div>
+                    <div class="form-item__error">
+                        @error('item_image')
+                            {{ $message }}
+                        @enderror
                     </div>
                 </div>
                 <div class="form__sub-ttl">
@@ -65,13 +65,11 @@
                         @endforeach
                     </div>
                     <div class="form-item__error">
-                        @error('category')
-                            {{ $message }}
-                        @enderror
+                        {{ $errors->first('categories') ?: $errors->first('categories.*') }}
                     </div>
                 </div>
                 <div class="form-item">
-                    <label class="form-item__ttl" for="brand_name">ブランド名</label>
+                    <label class="form-item__ttl" for="brand_name">ブランド名（任意）</label>
                     <div class="form-item__select">
                         <lael class="form-item__select-msg">選択肢を選んでください</lael>
                         <div class="form-item__options">

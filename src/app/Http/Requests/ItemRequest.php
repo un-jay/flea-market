@@ -30,6 +30,7 @@ class ItemRequest extends FormRequest
             'categories' => 'required|array',
             // 入れ子の値を許すと中間テーブルの列を書き換えられるため、存在するIDだけを受け付ける
             'categories.*' => 'bail|integer|distinct|exists:categories,id',
+            'brand_name' => 'nullable|string|max:255',
             'status' => 'required|integer|between:1,5',
             'price' => 'required|integer|min:0',
         ];
@@ -49,6 +50,8 @@ class ItemRequest extends FormRequest
             'categories.*.integer' => '商品のカテゴリーを正しく選択して下さい',
             'categories.*.distinct' => '商品のカテゴリーを正しく選択して下さい',
             'categories.*.exists' => '商品のカテゴリーを正しく選択して下さい',
+            'brand_name.string' => ':attributeを正しく選択して下さい',
+            'brand_name.max' => ':attributeは:max文字以内で入力してください',
             'status.required' => ':attributeを入力して下さい',
             'status.integer' => ':attributeを正しく選択して下さい',
             'status.between' => ':attributeを正しく選択して下さい',
@@ -64,6 +67,7 @@ class ItemRequest extends FormRequest
             'description' => '商品説明',
             'item_image' => '商品画像',
             'categories' => '商品のカテゴリー',
+            'brand_name' => 'ブランド名',
             'status' => '商品の状態',
             'price' => '商品価格',
         ];

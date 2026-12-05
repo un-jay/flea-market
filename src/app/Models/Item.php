@@ -68,7 +68,7 @@ class Item extends Model
         $this->item_name = $data['item_name'];
         $this->description = $data['description'];
         $this->price = $data['price'];
-        $this->brand_name = $data['brand_name'];
+        $this->brand_name = $data['brand_name'] ?? null;
         $this->status = $data['status'];
         $this->item_image = 'storage/' . $dir . '/' . $file_name;
         $this->is_sold = FALSE;
