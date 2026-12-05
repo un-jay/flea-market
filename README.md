@@ -36,6 +36,7 @@ Docker環境構築、本番環境へのデプロイまで一通り制作しま�
 - マイページ（プロフィール編集・アイコン画像アップロード、出品/購入/いいね商品一覧）
 - 取引チャット（メッセージの送信・編集・削除、取引完了操作、未読通知）
 - 取引完了後の相手ユーザーへの評価（5段階評価）
+- PC・タブレット・スマートフォンの画面幅に合わせたレイアウト
 
 ## 画面遷移・処理フロー
 
@@ -155,7 +156,7 @@ sequenceDiagram
   による行ロックで二重送信を防止しています（上記シーケンス図の分岐部分）。仕様書には無い対応です。
 - バリデーションはコントローラに直書きせず、`FormRequest`（`ItemRequest`、`PurchaseRequest`、`CommentRequest`など）に分離し、見通しを良くしています。
 - 取引チャットはメッセージの編集・削除や取引完了操作、未読通知まで含めて実装し、単なる一覧・詳細のCRUDで終わらないようにしました。
-- 案件シートのテストケース一覧・機能要件をもとにしたFeatureテスト（126件）を整備し、GitHub Actionsで
+- 案件シートのテストケース一覧・機能要件をもとにしたFeatureテスト（127件）を整備し、GitHub Actionsで
   push・PR時に自動実行するようにしています。
 - ローカル開発はDocker（nginx + PHP-FPM + MySQL）で環境差異なく再現できるようにし、本番はRender + Neon(PostgreSQL)で無料の範囲で公開できる構成にしています。
 - 本番用の接続情報やAPP_KEYはコードに含めず、すべて環境変数経由で読み込む形にしています。
@@ -301,16 +302,22 @@ erDiagram
 ## 環境構築（ローカル・Docker）
 
 ### Dockerビルド
-1. git clone リンク
-2. docker-compose up -d --build
+1. `git clone https://github.com/un-jay/flea-market.git`
+2. `cd flea-market`
+3. `docker-compose up -d --build`
 
 ＊ MySQLは、OSによって起動しない場合があるのでそれぞれのPCに合わせてdocker-compose.ymlファイルを編集してください。
 
 ### Laravel環境構築
 1. docker-compose exec php bash
 2. composer install
-3. .env.exampleファイルから.envを作成し、環境変数を構築（MAILは以下のように修正）
+3. .env.exampleファイルから.envを作成し、環境変数を構築（DBとMAILは以下のように修正。DBの値はdocker-compose.ymlのローカル開発用の設定です）
 ````
+DB_HOST=mysql
+DB_DATABASE=laravel_db
+DB_USERNAME=laravel_user
+DB_PASSWORD=laravel_pass
+
 MAIL_HOST=mail
 MAIL_FROM_ADDRESS=info@example.com
 ````
@@ -320,6 +327,14 @@ MAIL_FROM_ADDRESS=info@example.com
 6. php artisan db:seed
 7. php artisan storage:link
 
+画面が Permission denied になる場合は、コンテナ内で `chmod -R 777 storage bootstrap/cache` を実行してください（ローカル開発用）。
+
+### テストの実行
+```
+docker-compose exec -u www-data php php artisan test
+```
+テストはSQLite（インメモリ）を使うので、ローカルのMySQLのデータは変わりません。
+
 ### ローカルURL
 - 開発環境：http://localhost/
 - phpMyAdmin：http://localhost:8080/
@@ -327,13 +342,13 @@ MAIL_FROM_ADDRESS=info@example.com
 
 ## ダミーデータ
 ### C001～C005の商品データを出品したユーザ
-- メールアドレス；seller1@example.com
+- メールアドレス：seller1@example.com
 - パスワード：password
 ### C006～C010の商品データを出品したユーザ
-- メールアドレス；seller2@example.com
+- メールアドレス：seller2@example.com
 - パスワード：password
 ### 何も紐づけられていないユーザ
-- メールアドレス；buyer@example.com
+- メールアドレス：buyer@example.com
 - パスワード：password
 
 ## 本番デプロイ（Render + Neon）
@@ -349,4 +364,4 @@ MAIL_FROM_ADDRESS=info@example.com
 ### 既知の制約
 - Renderの無料プランは一定時間アクセスが無いとスリープするため、しばらく使われていない状態からの初回アクセスは表示までに数十秒かかることがあります。
 - Renderの無料プランはファイルシステムが永続化されないため、アップロードした商品画像・アイコン画像はデプロイや再起動のタイミングで消える可能性があります。読み込めない画像は「No Image」の画像に置き換えて表示します。
-- 本番のメール送信は未設定です（`MAIL_MAILER=log`）。会員登録時のメール認証を有効化する場合は別途SMTP等の設定が必要です。
+- 本番のメール送信は未設定です（`MAIL_MAILER=log`）。取引完了の通知メールも実際には届きません（ローカルではMailHogで確認できます）。会員登録時のメール認証を有効化する場合は別途SMTP等の設定が必要です。
