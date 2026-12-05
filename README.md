@@ -8,6 +8,7 @@ Docker環境構築、本番環境へのデプロイまで一通り制作しま�
 - URL：https://flea-market-hfk0.onrender.com
 - ログインせずに商品一覧・検索・商品詳細は閲覧できます。
 - 出品・購入・チャット等の機能を試す場合は、下記「ダミーデータ」のアカウントでログインしてください。
+- **購入しても実際の請求は発生しません。** 決済はStripeのテストモードです（詳しくは「[決済（Stripeテストモード）](#決済stripeテストモード)」）。実在のカード番号や個人情報は入力しないでください。
 
 ## スクリーンショット
 
@@ -31,7 +32,7 @@ Docker環境構築、本番環境へのデプロイまで一通り制作しま�
 - 商品一覧表示・キーワード検索
 - 商品詳細表示・コメント投稿・いいね（お気に入り）
 - 商品出品（画像アップロード）・出品の削除（出品者本人のみ。売却済み・取引チャットありは不可）
-- 商品購入（配送先住所の一時変更、購入完了までの導線。自分の商品と売り切れの商品は購入不可）
+- 商品購入（配送先住所の一時変更、Stripeの決済画面でのカード支払い・コンビニ支払い。自分の商品と売り切れの商品は購入不可）
 - マイページ（プロフィール編集・アイコン画像アップロード、出品/購入/いいね商品一覧）
 - 取引チャット（メッセージの送信・編集・削除、取引完了操作、未読通知）
 - 取引完了後の相手ユーザーへの評価（5段階評価）
@@ -46,8 +47,9 @@ flowchart TD
     Login --> List[商品一覧 / 検索]
     List -->|商品をクリック| Detail[商品詳細]
     Detail -->|コメント投稿・いいね| Detail
-    Detail -->|購入する| Purchase[購入手続き]
-    Purchase -->|購入する| MypageBuy[購入完了 / マイページ]
+    Detail -->|購入手続きへ| Purchase[購入手続き]
+    Purchase -->|購入する| Stripe[Stripeの決済画面]
+    Stripe -->|支払い完了| MypageBuy[購入完了 / マイページ]
     Detail -->|出品者にチャット（開始はPOST）| Chat[取引チャット]
     MypageBuy -.->|取引チャットへ| Chat
     Chat -->|取引を完了する + 評価| Complete[評価登録 / 完了通知メール]
@@ -63,27 +65,27 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     actor Buyer as 購入者
-    participant View as 購入画面
-    participant Ctrl as PurchaseController
+    participant App as アプリ
+    participant Stripe as Stripe（テストモード）
     participant DB as DB (items / purchases)
 
-    Buyer->>View: 商品詳細から「購入手続きへ」
-    View->>Ctrl: GET /purchase/{item_id}
-    Ctrl->>DB: 商品情報を取得
-    DB-->>Ctrl: 商品情報
-    Ctrl-->>Buyer: 購入画面を表示（配送先・支払い方法）
+    Buyer->>App: 商品詳細から「購入手続きへ」
+    App-->>Buyer: 購入画面（配送先・支払い方法）
+    Buyer->>App: 「購入する」（POST /purchase/{item_id}/create）
+    App->>Stripe: Checkoutセッションを作成
+    App-->>Buyer: Stripeの決済画面へ移動
 
-    Buyer->>Ctrl: 「購入する」をクリック（POST /purchase/{item_id}）
-    activate Ctrl
-    Ctrl->>DB: トランザクション開始 + items行をロック取得
-    alt 既に売却済み（連打・多重送信）
-        Ctrl->>DB: 何もせずロールバック
-    else 未売却
-        Ctrl->>DB: purchasesにレコード作成
-        Ctrl->>DB: items.is_sold を true に更新してコミット
+    alt カード支払い
+        Buyer->>Stripe: テスト用カードで支払う
+        Stripe-->>Buyer: アプリへ戻る（/purchase/{item_id}/success）
+        App->>Stripe: セッションを取得して支払い済みか確認
+    else コンビニ支払い
+        Buyer->>Stripe: 支払い番号を発行する
+        Stripe->>App: 通知（POST /stripe/webhook、署名を確認）
     end
-    deactivate Ctrl
-    Ctrl-->>Buyer: マイページ（購入した商品一覧）へリダイレクト
+
+    App->>DB: トランザクション + items行をロックして購入を記録
+    Note over App,DB: 売却済みなら何もしない（二重登録を防ぐ）
 ```
 
 ### 取引チャット〜評価完了の流れ
@@ -121,6 +123,30 @@ sequenceDiagram
     Ctrl-->>Buyer: トップページへリダイレクト
 ```
 
+## 決済（Stripeテストモード）
+
+**公開デモでは実際の請求は発生しません。** 決済にはStripeのテストモードを使います。テストモードでは実際の
+銀行やカードネットワークを通じてお金が動くことはありません。また、テスト用（`sk_test_` / `rk_test_`）以外の
+キーが設定された場合は、決済も購入もできないようにしています。
+
+| 支払い方法 | 試し方 | 利用できる金額 |
+| --- | --- | --- |
+| カード支払い | カード番号 `4242 4242 4242 4242`、有効期限は未来の年月、セキュリティコードは任意の3桁 | 50円以上 |
+| コンビニ支払い | 架空の名前とメールアドレスを入力して支払い番号を発行する（実際に支払う必要はありません） | 120円〜30万円 |
+
+- 実在のカード番号や個人情報は入力しないでください。
+- コンビニ支払いは、支払い番号を発行した時点で購入完了（Sold）にしています。後から期限切れになっても戻しません。
+- コンビニ支払いは支払い番号の画面からアプリへ自動では戻りません。
+- 同じ商品の決済を2人が同時に進めた場合、先に完了した人の購入になります。
+- `STRIPE_SECRET` が未設定の場合は、決済画面を挟まずに購入完了になります（画面にもその旨を表示します）。
+
+### 設定
+
+1. Stripeダッシュボード（テストモード）のシークレットキーを `STRIPE_SECRET` に設定します。
+2. コンビニ支払いを使う場合は、ダッシュボードの決済手段の設定でコンビニ決済を有効にします。
+3. Webhookのエンドポイント `https://（公開URL）/stripe/webhook` を登録し、イベント `checkout.session.completed` を選びます。表示される署名シークレットを `STRIPE_WEBHOOK_SECRET` に設定します（未設定の間はコンビニ支払いを選べません）。
+4. ローカルで通知を受け取る場合は、[Stripe CLI](https://docs.stripe.com/stripe-cli) の `stripe listen --forward-to localhost/stripe/webhook` を使い、表示される署名シークレットを設定します。
+
 ## 工夫した点
 
 - 出品→購入→取引チャット→評価まで、実際のフリマサービスに近い一連の取引の流れを一通り実装しました。
@@ -128,7 +154,7 @@ sequenceDiagram
   による行ロックで二重送信を防止しています（上記シーケンス図の分岐部分）。仕様書には無い対応です。
 - バリデーションはコントローラに直書きせず、`FormRequest`（`ItemRequest`、`PurchaseRequest`、`CommentRequest`など）に分離し、見通しを良くしています。
 - 取引チャットはメッセージの編集・削除や取引完了操作、未読通知まで含めて実装し、単なる一覧・詳細のCRUDで終わらないようにしました。
-- 案件シートのテストケース一覧・機能要件をもとにしたFeatureテスト（116件）を整備し、GitHub Actionsで
+- 案件シートのテストケース一覧・機能要件をもとにしたFeatureテスト（125件）を整備し、GitHub Actionsで
   push・PR時に自動実行するようにしています。
 - ローカル開発はDocker（nginx + PHP-FPM + MySQL）で環境差異なく再現できるようにし、本番はRender + Neon(PostgreSQL)で無料の範囲で公開できる構成にしています。
 - 本番用の接続情報やAPP_KEYはコードに含めず、すべて環境変数経由で読み込む形にしています。
@@ -146,6 +172,7 @@ sequenceDiagram
 | 権限の確認 | 自分自身の評価、購入者の完了前の出品者評価、他人のチャットの表示をサーバー側で拒否する |
 | 商品の削除 | 出品者本人だけが削除できる。売却済み・取引チャットありの商品と、初期データの商品は削除できない |
 | CSRF | チャットの開始はPOST（CSRF確認あり）で行い、画面を開くだけではデータを作らない |
+| 決済 | テストモードのキーだけを受け付ける。決済の結果はStripeに問い合わせて本人と商品を確認し、通知は署名を確認する。配送先やメールアドレスはStripeに渡さない |
 | ログイン | 試行回数を1分間に10回までに制限（メールアドレスの大文字・小文字を区別せずに数える） |
 | 個人情報 | 商品詳細のコメント欄には、投稿者の名前と画像だけを渡す |
 | 依存パッケージ | CIで `composer audit` を実行し、既知の脆弱性を表示する |
@@ -162,6 +189,7 @@ sequenceDiagram
 | Webサーバー | nginx（ローカル） / Apache（本番Dockerイメージ） |
 | インフラ（ローカル） | Docker / docker-compose |
 | インフラ（本番） | [Render](https://render.com)（Dockerデプロイ） |
+| 決済 | Stripe Checkout（テストモード） |
 | その他 | MailHog（開発時のメール確認） |
 
 ## ER図
@@ -285,6 +313,7 @@ erDiagram
 MAIL_HOST=mail
 MAIL_FROM_ADDRESS=info@example.com
 ````
+決済画面まで試す場合は `STRIPE_SECRET` なども設定します（「[決済（Stripeテストモード）](#決済stripeテストモード)」参照。未設定でも動きます）。
 4. php artisan key:generate
 5. php artisan migrate
 6. php artisan db:seed

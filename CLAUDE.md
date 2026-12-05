@@ -28,10 +28,17 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
   再起動・再デプロイのたびに消える可能性がある。
 - 本番のメールは `MAIL_MAILER=log`。実際の送信はしていない（会員登録のメール認証は動かない）。
 
+## 決済（Stripe）
+- 案件シートFN023の応用要件（赤字）「購入するを押すとStripeの決済画面に接続」を実装。
+  `app/Services/StripeCheckout.php`。公開デモのためテスト用キー（`sk_test_`/`rk_test_`）以外は拒否する。
+- 環境変数は `STRIPE_SECRET` と `STRIPE_WEBHOOK_SECRET`。値はユーザーが `.env` とRenderに直接入力する。
+  `STRIPE_SECRET` 未設定なら決済画面なしで購入完了（テストは `tests/TestCase.php` で常に未設定にする）。
+- コンビニ払いは決済後にアプリへ戻らないため、`POST /stripe/webhook` の通知で購入完了にする。
+
 ## テスト
 - `src/tests/Feature/` に案件シートのテストケース一覧（全15項目）・機能要件FN001〜FN016
   （取引チャット・評価）に基づくFeatureテストと、不具合・セキュリティ修正の回帰テストを整備済み
-  （計116件）。
+  （計125件）。
 - 実行は `docker-compose exec -u www-data php php artisan test`。rootで実行すると
   `storage/` 配下（ログや変換済みビュー）がrootの持ち物になり、画面やテストが
   Permission deniedになる。

@@ -252,6 +252,28 @@ tr td:last-child{
 }
 
 
+/* 使えない支払い方法と、その理由 */
+.form-item__option.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.form-item__note {
+    margin-left: 20px;
+    font-size: 13px;
+    color: #5f5f5f;
+}
+
+/* 決済に関するデモの注意書き */
+.demo-notice {
+    margin-top: 20px;
+    padding: 10px 15px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #5f5f5f;
+}
+
 /* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
 @media (max-width: 767px) {
     .container {
