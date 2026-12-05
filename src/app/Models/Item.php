@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -53,6 +55,36 @@ class Item extends Model
     public function ratings()
     {
         return $this->hasMany(Rating::class);
+    }
+
+    // 出品者本人が削除できない理由。削除できる場合はnull
+    public function deleteBlockedReason(): ?string
+    {
+        if ($this->is_protected) {
+            return '初期データの商品は削除できません';
+        }
+        if ($this->is_sold || $this->purchase()->exists()) {
+            return '売却済みの商品は削除できません';
+        }
+        if ($this->chats()->exists()) {
+            return '取引チャットがある商品は削除できません';
+        }
+
+        return null;
+    }
+
+    // 他の商品やプロフィールが同じ画像を使っていなければ、ファイルを削除する
+    public function deleteImageIfUnused(): void
+    {
+        $path = (string) $this->item_image;
+
+        if (!Str::startsWith($path, 'storage/images/')
+            || self::where('item_image', $path)->exists()
+            || User::where('profile_image', $path)->exists()) {
+            return;
+        }
+
+        Storage::delete('public/images/' . basename($path));
     }
 
     public function scopeKeywordSearch($query, $keyword)

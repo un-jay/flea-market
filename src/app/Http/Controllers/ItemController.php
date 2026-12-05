@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CommentRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Models\Item;
 use App\Models\Category;
 use App\Models\User;
@@ -54,7 +55,32 @@ class ItemController extends Controller
         $isSeller = $user !== null && (int) $item->user_id === $user->id;
         $hasSellerChats = $isSeller && Chat::where('item_id', $item->id)->where('seller_id', $user->id)->exists();
 
-        return view('item', compact('user', 'item', 'categoryNames', 'likes', 'is_like', 'commentUsers', 'is_comment', 'isMyCommentList', 'isSeller', 'hasSellerChats'));
+        // 削除は出品者本人だけ。できない場合は理由を表示する
+        $deleteBlockedReason = $isSeller ? $item->deleteBlockedReason() : null;
+
+        return view('item', compact('deleteBlockedReason', 'user', 'item', 'categoryNames', 'likes', 'is_like', 'commentUsers', 'is_comment', 'isMyCommentList', 'isSeller', 'hasSellerChats'));
+    }
+
+    // 商品削除機能
+    public function destroy($item_id)
+    {
+        $user = Auth::user();
+
+        $item = DB::transaction(function () use ($user, $item_id) {
+            // 削除と購入が同時に行われないように行ロックを取ってから確認する
+            $item = Item::where('id', $item_id)->lockForUpdate()->firstOrFail();
+
+            abort_unless((int) $item->user_id === $user->id, 403);
+            abort_if($item->deleteBlockedReason() !== null, 403);
+
+            $item->delete();
+
+            return $item;
+        });
+
+        $item->deleteImageIfUnused();
+
+        return redirect('/mypage?tab=sell');
     }
 
     // コメント機能

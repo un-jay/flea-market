@@ -92,6 +92,19 @@
                         <a href="/chat/{{$item->id}}">取引チャットはこちらへ</a>
                     @endif
                 </div>
+                @if ($isSeller)
+                    <div class="item-delete">
+                        @if ($deleteBlockedReason === null)
+                            <form action="/item/{{$item->id}}/delete" method="post"
+                                onsubmit="return confirm('この商品を削除しますか？削除すると元に戻せません。')">
+                                @csrf
+                                <button type="submit" class="item-delete__btn">この商品を削除する</button>
+                            </form>
+                        @else
+                            <p class="item-delete__note">{{ $deleteBlockedReason }}</p>
+                        @endif
+                    </div>
+                @endif
                 <div class="description">
                     <label class="description__ttl">商品説明</label>
                     <p>{!! nl2br(htmlspecialchars($item->description)) !!}</p>

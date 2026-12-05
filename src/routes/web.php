@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/mypage/profile/upload', [ProfileController::class, 'upload']);
     Route::get('/sell', [SellController::class, 'sell']);
     Route::post('/sell/create', [SellController::class, 'create']);
+    Route::post('/item/{item_id}/delete', [ItemController::class, 'destroy']);
     Route::post('/item/{item_id}/comment', [ItemController::class, 'comment']);
     Route::post('/item/{item_id}/like/store', [ItemController::class, 'storeLike']);
     Route::post('/item/{item_id}/like/destroy', [ItemController::class, 'destroyLike']);
