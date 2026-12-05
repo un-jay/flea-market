@@ -253,7 +253,9 @@
 }
 
 .container-right .comment-data .comment-data__content {
-    width: 80%;
+    width: fit-content;
+    max-width: 80%;
+    overflow-wrap: anywhere;
     padding: 10px 10px;
     background-color: #d9d9d9;
     border-radius: 5px;
