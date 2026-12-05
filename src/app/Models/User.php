@@ -105,7 +105,7 @@ class User extends Authenticatable
         }
         $this->postal_code = $data['postal_code'];
         $this->address = $data['address'];
-        $this->building = $data['building'];
+        $this->building = $data['building'] ?? null;
         $this->save();
     }
 
@@ -113,7 +113,7 @@ class User extends Authenticatable
     {
         $this->postal_code = $data['postal_code'];
         $this->address = $data['address'];
-        $this->building = $data['building'];
+        $this->building = $data['building'] ?? null;
         $this->save();
     }
 }
