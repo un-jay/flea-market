@@ -299,9 +299,17 @@
 }
 
 /* 出品者向けの削除ボタン */
-.container-right .item-delete {
+/* 商品名と、出品者向けの削除ボタン */
+.container-right .item-header {
     width: 90%;
-    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.container-right .item-delete {
+    flex-shrink: 0;
     text-align: right;
 }
 

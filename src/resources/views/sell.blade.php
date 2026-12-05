@@ -90,10 +90,10 @@
                     <div class="form-item__select">
                         <lael class="form-item__select-msg">選択肢を選んでください</lael>
                         <div class="form-item__options">
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="1" @checked(old('status') === '1')>良好</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="2" @checked(old('status') === '2')>目立った傷や汚れなし</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="3" @checked(old('status') === '3')>やや傷や汚れあり</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="4" @checked(old('status') === '4')>状態が悪い</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="1" @checked((string) old('status') === '1')>良好</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="2" @checked((string) old('status') === '2')>目立った傷や汚れなし</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="3" @checked((string) old('status') === '3')>やや傷や汚れあり</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="4" @checked((string) old('status') === '4')>状態が悪い</label>
                         </div>
                     </div>
                     <div class="form-item__error">
