@@ -29,7 +29,7 @@ class ItemRequest extends FormRequest
             'item_image' => 'required|mimes:jpg,png|mimetypes:image/jpeg,image/png',
             'categories' => 'required|array',
             // 入れ子の値を許すと中間テーブルの列を書き換えられるため、存在するIDだけを受け付ける
-            'categories.*' => 'integer|distinct|exists:categories,id',
+            'categories.*' => 'bail|integer|distinct|exists:categories,id',
             'status' => 'required|integer|between:1,5',
             'price' => 'required|integer|min:0',
         ];
