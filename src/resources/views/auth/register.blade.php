@@ -14,7 +14,7 @@
     <header>
         <div class="header-inner">
             <div class="header__ttl">
-                <img src="{{ asset('images/logo.svg') }}" alt="">
+                <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
         </div>
     </header>
