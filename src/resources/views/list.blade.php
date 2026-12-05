@@ -18,7 +18,6 @@
                 <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
-                @csrf
                 <input type="hidden" name="is_mylist" value="{{ $isMyList }}">
                 <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？" value="{{ old('keyword') ?? request()->keyword }}">
             </form>
@@ -46,8 +45,8 @@
             <nav class="container-nav">
                 <ul class="container-nav__list">
                     @if (isset(request()->keyword) && request()->keyword !== '')
-                        <li class="container-nav__item"><a href="/?keyword={{request()->keyword}}"  @class(['red' => !$isMyList])>おすすめ</a></li>
-                        <li class="container-nav__item"><a href="/?tab=mylist&keyword={{request()->keyword}}"  @class(['red' => $isMyList])>マイリスト</a></li>
+                        <li class="container-nav__item"><a href="/?keyword={{ urlencode(request()->keyword) }}"  @class(['red' => !$isMyList])>おすすめ</a></li>
+                        <li class="container-nav__item"><a href="/?tab=mylist&keyword={{ urlencode(request()->keyword) }}"  @class(['red' => $isMyList])>マイリスト</a></li>
                     @else
                         <li class="container-nav__item"><a href="/"  @class(['red' => !$isMyList])>おすすめ</a></li>
                         <li class="container-nav__item"><a href="/?tab=mylist"  @class(['red' => $isMyList])>マイリスト</a></li>

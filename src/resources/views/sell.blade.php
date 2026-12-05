@@ -17,7 +17,6 @@
                 <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
-                @csrf
                 <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
             </form>
             <nav class="header-nav">

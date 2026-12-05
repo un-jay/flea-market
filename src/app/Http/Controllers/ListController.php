@@ -57,7 +57,7 @@ class ListController extends Controller
         }
         // 未認証ユーザ
         else {
-            $items = Item::all();
+            $items = Item::KeywordSearch($request->keyword)->get();
             // マイリスト（未認証ユーザはいいねできないため何も表示しない）
             if ($request->tab == 'mylist') {
                 $items = null;
