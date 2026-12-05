@@ -199,7 +199,7 @@
                     <form action="/chat/{{ $thisItem->id }}/create" class="create-form" method="post" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
-                        <textarea id="chatInput" class="form-item__textarea" name="message">{{ $editingMessageId ? '' : old('message') }}</textarea>
+                        <textarea id="chatInput" class="form-item__textarea" name="message" placeholder="取引メッセージを記入してください">{{ $editingMessageId ? '' : old('message') }}</textarea>
                         <div class="form-item__img" id="preview">
                             <label for="item_img" class="form-item__img-msg" id="btn_add-figure">
                                 画像を追加
