@@ -79,6 +79,8 @@ class StripeCheckout
                 'user_id' => $userId,
                 'item_id' => $item->id,
                 'payment_method' => $method,
+                // 通知は同じStripeアカウントの全ての送信先に届くため、どのサイトで作った決済かを残す
+                'site' => request()->getHost(),
             ],
             'success_url' => url("/purchase/{$item->id}/success") . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => url("/purchase/{$item->id}"),
@@ -114,8 +116,10 @@ class StripeCheckout
 
         $isFinished = $session->status === 'complete'
             && ($method === self::KONBINI || ($method === self::CARD && $session->payment_status === 'paid'));
+        // 別の環境(ローカルなど)で作った決済は、IDが同じでも別の商品なので記録しない
+        $isThisSite = (string) ($session->metadata->site ?? '') === request()->getHost();
         $user = User::find($userId);
-        if (!$isFinished || $user === null) {
+        if (!$isFinished || !$isThisSite || $user === null) {
             return false;
         }
 

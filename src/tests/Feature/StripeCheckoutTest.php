@@ -47,6 +47,7 @@ class StripeCheckoutTest extends TestCase
                 'user_id' => (string) $buyer->id,
                 'item_id' => (string) $item->id,
                 'payment_method' => $method,
+                'site' => parse_url(url('/'), PHP_URL_HOST),
             ],
         ], $overrides);
     }
@@ -139,6 +140,19 @@ class StripeCheckoutTest extends TestCase
 
         $this->assertDatabaseCount('purchases', 1);
         $this->assertDatabaseHas('items', ['id' => $item->id, 'is_sold' => true]);
+    }
+
+    public function test_notification_for_checkout_created_on_another_site_is_ignored()
+    {
+        $buyer = User::factory()->create();
+        $item = Item::factory()->create(['price' => 1000]);
+        $session = $this->sessionData($buyer, $item, '2');
+        $session['metadata']['site'] = 'other.example.test';
+
+        $this->sendWebhook($session, self::WEBHOOK_SECRET)->assertOk();
+
+        $this->assertDatabaseCount('purchases', 0);
+        $this->assertDatabaseHas('items', ['id' => $item->id, 'is_sold' => false]);
     }
 
     public function test_notification_with_wrong_signature_is_rejected()
