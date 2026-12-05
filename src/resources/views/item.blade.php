@@ -55,7 +55,6 @@
                         @if (!$is_like)
                             <form action="/item/{{$item->id}}/like/store" class="store-like__form" method="post">
                                 @csrf
-                                <input type="hidden" name="item_id" value="{{ $item->id }}">
                                 <button class="like-submit__btn" type="submit">
                                     <img src="{{ asset('images/star.svg') }}" alt="">
                                 </button>
@@ -153,7 +152,6 @@
                             @enderror
                         </div>
                         <div class="form__btn">
-                            <input type="hidden" name="item_id" value="{{ $item->id }}">
                             <button class="form__btn-submit" type="submit">コメントを送信する</button>
                         </div>
                     </form>

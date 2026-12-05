@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\CommentRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Item;
@@ -59,21 +58,22 @@ class ItemController extends Controller
     }
 
     // コメント機能
-    public function comment(CommentRequest $request, Comment $comment)
+    public function comment($item_id, CommentRequest $request, Comment $comment)
     {
         $user = Auth::user();
-        $data = $request->all();
+        // 対象の商品はURLで決める(送信内容のitem_idは使わない)。存在しない商品は404
+        $item = Item::findOrFail($item_id);
 
-        $comment->commentStore($user->id, $data);
+        $comment->commentStore($user->id, $item->id, $request->input('content'));
 
         return back();
     }
 
     // いいね追加機能
-    public function storeLike(Request $request, Like $like)
+    public function storeLike($item_id, Like $like)
     {
         $user = Auth::user();
-        $item_id = $request->item_id;
+        $item_id = Item::findOrFail($item_id)->id;
         $like_id = $like->id;
         $is_like = $like->isLike($user->id, $item_id);
 
@@ -85,10 +85,9 @@ class ItemController extends Controller
     }
 
     // いいね削除機能
-    public function destroyLike(Request $request, Like $like)
+    public function destroyLike($item_id, Like $like)
     {
         $user = Auth::user();
-        $item_id = $request->item_id;
         $thisLike = Like::where('user_id', $user->id)->where('item_id', $item_id)->first();
 
         if ($thisLike !== null) {
