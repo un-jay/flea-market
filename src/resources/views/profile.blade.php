@@ -8,13 +8,14 @@
     <link rel="stylesheet" href="{{ asset('css/sanitize.css') }}">
     <link rel="stylesheet" href="{{ asset('css/common.css') }}">
     <link rel="stylesheet" href="{{ asset('css/profile.css') }}">
+    <script src="{{ asset('js/image-fallback.js') }}"></script>
 </head>
 
 <body>
     <header>
         <div class="header-inner">
             <div class="header__ttl">
-                <img src="{{ asset('images/logo.svg') }}" alt="">
+                <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
                 @csrf
