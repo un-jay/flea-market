@@ -27,7 +27,7 @@ class ReviewFixesTest extends TestCase
         $seller = User::factory()->create();
         $item = Item::factory()->create(['user_id' => $seller->id]);
 
-        $this->actingAs($seller)->get("/item/{$item->id}")->assertDontSee('購入手続きはこちらへ');
+        $this->actingAs($seller)->get("/item/{$item->id}")->assertDontSee('購入手続きへ');
         $this->actingAs($seller)->get("/purchase/{$item->id}")->assertRedirect("/item/{$item->id}");
         $this->actingAs($seller)->post("/purchase/{$item->id}/create", $this->purchaseInput())->assertStatus(403);
 
@@ -41,7 +41,7 @@ class ReviewFixesTest extends TestCase
 
         $this->actingAs($buyer)->get("/item/{$item->id}")
             ->assertSee('この商品は売り切れました')
-            ->assertDontSee('購入手続きはこちらへ');
+            ->assertDontSee('購入手続きへ');
         $this->actingAs($buyer)->get("/purchase/{$item->id}")->assertRedirect("/item/{$item->id}");
     }
 

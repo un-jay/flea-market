@@ -54,10 +54,16 @@
                         <div class="form-item__select">
                             <label class="form-item__select-msg">選択肢を選んでください</label>
                             <div class="form-item__options">
-                                <label class="form-item__option"><input type="radio" class="form-item__option-input" name="payment_method" value="1">コンビニ支払い</label>
-                                <label class="form-item__option"><input type="radio" class="form-item__option-input" name="payment_method" value="2">カード支払い</label>
+                                <label class="form-item__option @if ($konbiniReason) is-disabled @endif"><input type="radio" class="form-item__option-input" name="payment_method" value="1" @disabled($konbiniReason)>コンビニ支払い</label>
+                                <label class="form-item__option @if ($cardReason) is-disabled @endif"><input type="radio" class="form-item__option-input" name="payment_method" value="2" @disabled($cardReason)>カード支払い</label>
                             </div>
                         </div>
+                        @if ($konbiniReason)
+                            <p class="form-item__note">コンビニ支払い：{{ $konbiniReason }}</p>
+                        @endif
+                        @if ($cardReason)
+                            <p class="form-item__note">カード支払い：{{ $cardReason }}</p>
+                        @endif
                         <div class="form-item__error">
                             @error('payment_method')
                                 {{ $message }}
@@ -114,6 +120,16 @@
                     <div class="form__btn">
                         <button class="form__btn-submit" type="submit">購入する</button>
                     </div>
+                    <div class="demo-notice">
+                        @if ($stripeEnabled)
+                            <p><strong>このサイトはデモです。実際の請求は発生しません。</strong></p>
+                            <p>決済はStripeのテストモードです。実在のカード番号や個人情報は入力しないでください。</p>
+                            <p>カード支払い：テスト用カード番号 4242 4242 4242 4242（有効期限は未来の年月、セキュリティコードは任意の3桁）を使ってください。</p>
+                            <p>コンビニ支払い：支払い番号の画面が出た時点で購入完了になります。実際に支払う必要はありません。確認後はブラウザの戻る操作などでこのサイトに戻ってください。</p>
+                        @else
+                            <p><strong>このサイトはデモです。決済は行われず、実際の請求は発生しません。</strong></p>
+                        @endif
+                    </div>
                 </div>
             </form>
         </div>
@@ -137,6 +153,12 @@
                 const input = option.querySelector('.form-item__option-input');
                 // オプション選択時の処理
                 option.addEventListener('click', (e) => {
+                    // この金額で使えない支払い方法は選ばせない
+                    if (input.disabled) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                    }
                     const displayContent = select.querySelector('.form-item__select-msg');
                     const selectedPaymentMethod = document.getElementById('selected__payment-method');
                     e.stopPropagation(); // クリックイベントが親要素に伝播しないようにする
@@ -165,6 +187,10 @@
         const purchaseSubmitButton = purchaseForm.querySelector('.form__btn-submit');
         purchaseForm.addEventListener('submit', () => {
             purchaseSubmitButton.disabled = true;
+        });
+        // 決済画面から「戻る」で戻った場合は、もう一度押せるようにする
+        window.addEventListener('pageshow', () => {
+            purchaseSubmitButton.disabled = false;
         });
     </script>
 </body>

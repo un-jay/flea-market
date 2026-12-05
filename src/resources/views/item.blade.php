@@ -94,11 +94,14 @@
                         <p>{{ count($commentUsers) }}</p>
                     </div>
                 </div>
+                @if (session('purchase_error'))
+                    <p class="form-item__error">{{ session('purchase_error') }}</p>
+                @endif
                 <div class="nav-purchase">
                     @if ($item->is_sold)
                         <p class="nav-purchase__sold">この商品は売り切れました</p>
                     @elseif (!$isSeller)
-                        <a href="/purchase/{{$item->id}}">購入手続きはこちらへ</a>
+                        <a href="/purchase/{{$item->id}}">購入手続きへ</a>
                     @endif
                     @if (!$isSeller)
                         {{-- チャットの作成はCSRF確認のあるPOSTで行う(リンクを開くだけでは作られない) --}}

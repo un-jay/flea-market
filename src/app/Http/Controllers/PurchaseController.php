@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PurchaseRequest;
+use App\Models\Item;
+use App\Models\Purchase;
+use App\Services\StripeCheckout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Models\Item;
-use App\Http\Requests\PurchaseRequest;
-use App\Models\Purchase;
-use Stripe\Stripe;
+use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiErrorException;
 
 class PurchaseController extends Controller
 {
     // 商品購入画面
-    public function purchase($item_id)
+    public function purchase($item_id, StripeCheckout $stripe)
     {
         $user = Auth::user();
         $item = Item::findOrFail($item_id);
@@ -23,34 +24,92 @@ class PurchaseController extends Controller
             return redirect('/item/' . $item->id);
         }
 
-        return view('purchase', compact('user', 'item'));
+        $stripeEnabled = $stripe->isEnabled();
+        $konbiniReason = $stripe->unavailableReason(StripeCheckout::KONBINI, $item->price);
+        $cardReason = $stripe->unavailableReason(StripeCheckout::CARD, $item->price);
+
+        return view('purchase', compact('user', 'item', 'stripeEnabled', 'konbiniReason', 'cardReason'));
     }
 
     // 商品購入処理
-    public function create($item_id, PurchaseRequest $request, Purchase $purchase_data)
+    public function create($item_id, PurchaseRequest $request, StripeCheckout $stripe)
     {
         $user = Auth::user();
-        $data = $request->all();
+        $data = $request->validated();
+        $item = Item::findOrFail($item_id);
 
-        // 二重送信防止（仕様書には無い対応）：
-        // クライアント側でボタンを無効化しているだけでは、連打や通信の遅延・リトライで
-        // 購入処理が複数回実行される可能性が残る。行ロックを取って「既に売却済みか」を
-        // 確認してから購入処理を行うことで、同じ商品の購入レコードが重複作成されるのを防ぐ。
-        DB::transaction(function () use ($user, $item_id, $data, $purchase_data) {
-            $item = Item::where('id', $item_id)->lockForUpdate()->firstOrFail();
-            abort_if((int) $item->user_id === $user->id, 403);
+        abort_if((int) $item->user_id === $user->id, 403);
 
-            if ($item->is_sold) {
-                // 既に売却済み（＝直前のリクエストで購入処理済み）なら何もしない
-                return;
-            }
+        // 二重送信などで既に売却済みなら何もしない
+        if ($item->is_sold) {
+            return redirect('/mypage?tab=buy');
+        }
 
-            $purchase_data->purchaseStore($user->id, $item_id, $data);
+        if (!$stripe->isEnabled()) {
+            Purchase::complete($user->id, $item->id, $data);
 
-            $item->update(['is_sold' => 1]);
-            $item->touch();
-        });
+            return redirect('/mypage?tab=buy');
+        }
 
-        return redirect('/mypage?tab=buy');
+        if (!$stripe->usesTestKey()) {
+            Log::error('STRIPE_SECRET is not a test mode key.');
+
+            return back()->withErrors(['payment_method' => '決済の設定に問題があるため購入できません']);
+        }
+
+        $method = (string) $data['payment_method'];
+        $reason = $stripe->unavailableReason($method, $item->price);
+        if ($reason !== null) {
+            return back()->withErrors(['payment_method' => 'この支払い方法は' . $reason]);
+        }
+
+        try {
+            $session = $stripe->createSession($item, $user->id, $method);
+        } catch (ApiErrorException $e) {
+            report($e);
+
+            return back()->withErrors(['payment_method' => '決済画面を開けませんでした。時間をおいてお試しください']);
+        }
+
+        $stripe->rememberShipping($session->id, $data);
+
+        return redirect()->away($session->url, 303);
+    }
+
+    // 決済画面から戻ってきたとき(カード支払い)
+    public function success($item_id, Request $request, StripeCheckout $stripe)
+    {
+        abort_unless($stripe->usesTestKey(), 404);
+
+        $sessionId = $request->query('session_id');
+        if (!is_string($sessionId) || $sessionId === '') {
+            return redirect('/purchase/' . (int) $item_id);
+        }
+
+        try {
+            $session = $stripe->retrieveSession($sessionId);
+        } catch (ApiErrorException $e) {
+            report($e);
+
+            return redirect('/item/' . (int) $item_id)->with('purchase_error', '決済の結果を確認できませんでした');
+        }
+
+        // URLのsession_idは信用せず、本人がこの商品について作った決済かを確かめる
+        abort_unless(
+            (int) ($session->metadata->user_id ?? 0) === Auth::id()
+            && (int) ($session->metadata->item_id ?? 0) === (int) $item_id,
+            403
+        );
+
+        if ($stripe->completePurchase($session)) {
+            return redirect('/mypage?tab=buy');
+        }
+
+        if ($session->status === 'complete') {
+            return redirect('/item/' . (int) $item_id)
+                ->with('purchase_error', '売り切れのため購入できませんでした（テストモードのため請求はありません）');
+        }
+
+        return redirect('/purchase/' . (int) $item_id);
     }
 }
