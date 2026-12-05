@@ -110,11 +110,14 @@
 
 .is_sold {
     display: flex;
+    /* 商品名が2行になっても、Soldの帯は1行分の高さのままにする */
+    align-items: flex-start;
     /* justify-content: space-between; */
 }
 
 .sold-label {
     margin-left: 10px;
+    flex-shrink: 0;
     width: 50px;
     color: white;
     background-color: #ff5555;
