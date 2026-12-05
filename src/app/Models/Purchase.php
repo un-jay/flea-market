@@ -34,7 +34,7 @@ class Purchase extends Model
         $this->item_id = $item_id;
         $this->shipping_postal_code = $data['shipping_postal_code'];
         $this->shipping_address = $data['shipping_address'];
-        $this->shipping_building = $data['shipping_building'];
+        $this->shipping_building = $data['shipping_building'] ?? null;
         $this->payment_method = $data['payment_method'];
         $this->save();
     }

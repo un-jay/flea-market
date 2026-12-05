@@ -37,17 +37,17 @@ class ItemController extends Controller
             }
             foreach ($comments as $comment) {
                 $is_comment = $comment->isComment($user->id, $comment->user_id);
-                array_push($commentUsers, array_merge(json_decode(json_encode($comment), true), json_decode(json_encode(User::where('id', $comment->user_id)->first()), true)));
             }
         }
-        else {
-            foreach ($comments as $comment) {
-                array_push($commentUsers, array_merge(json_decode(json_encode($comment), true), json_decode(json_encode(User::where('id', $comment->user_id)->first()), true)));
-            }
+        // コメント投稿者は表示に使う列だけを取り出す(メールアドレスや住所は画面に渡さない)
+        foreach ($comments as $comment) {
+            $commentUser = User::select('user_name', 'profile_image')->where('id', $comment->user_id)->first();
+            array_push($commentUsers, array_merge($comment->toArray(), $commentUser->toArray()));
         }
+        // 未ログインの場合は「自分のコメント」は存在しない
         $isMyCommentList = [];
         foreach ($commentUsers as $commentUser) {
-            $isMyCommentList[$commentUser['user_id']] = $commentUser['user_id'] == $user->id;
+            $isMyCommentList[$commentUser['user_id']] = $user !== null && $commentUser['user_id'] == $user->id;
         }
 
         return view('item', compact('user', 'item', 'categoryNames', 'likes', 'is_like', 'commentUsers', 'is_comment', 'isMyCommentList'));
