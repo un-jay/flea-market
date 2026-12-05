@@ -251,3 +251,37 @@ tr td:last-child{
     padding-left: 20px;
 }
 
+
+/* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
+@media (max-width: 767px) {
+    .container {
+        margin: 20px 16px;
+    }
+
+    .container form {
+        display: block;
+    }
+
+    .left-container,
+    .right-container {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .left-container .item-img {
+        margin-right: 12px;
+    }
+
+    .left-container .item-img img {
+        width: 110px;
+    }
+
+    .form-item__select {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .right-container {
+        margin-top: 20px;
+    }
+}

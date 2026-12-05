@@ -15,3 +15,47 @@ a {
 .form-item__error {
     color: red;
 }
+
+/* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
+@media (max-width: 767px) {
+    header .header-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+
+    header .header-inner .header__ttl img {
+        width: 110px;
+    }
+
+    /* 検索欄は2段目に全幅で置く */
+    header .header-inner .search-form {
+        order: 3;
+        width: 100%;
+    }
+
+    header .header-inner .header-nav__list {
+        margin: 0;
+        padding: 0;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    header .header-inner .header-nav__list button,
+    header .header-inner .header-nav .header-nav__list .header-nav__item .header-nav__btn {
+        font-size: 12px;
+        padding: 0;
+    }
+
+    header .header-inner .header-nav__list .header-nav__item {
+        margin-right: 8px;
+    }
+
+    header .header-inner .header-nav__list .reversible {
+        width: 52px;
+        margin-right: 0;
+    }
+}

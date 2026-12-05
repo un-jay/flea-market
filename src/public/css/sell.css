@@ -269,3 +269,19 @@ textarea {
     background-color: #cccccc;
     cursor: not-allowed;
 }
+
+/* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
+@media (max-width: 767px) {
+    .container {
+        width: auto;
+        margin: 30px 16px;
+    }
+
+    .form-item__img {
+        text-align: center;
+    }
+
+    .form-item__img-msg {
+        margin: 55px 0 0;
+    }
+}

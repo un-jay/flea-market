@@ -98,3 +98,11 @@
     font-weight: bold;
     border: none;
 }
+
+/* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
+@media (max-width: 767px) {
+    .container {
+        width: auto;
+        margin: 30px 16px;
+    }
+}
