@@ -28,8 +28,11 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 
 ## テスト
 - `src/tests/Feature/` に案件シートのテストケース一覧（全15項目）・機能要件FN001〜FN016
-  （取引チャット・評価）に基づくFeatureテストを整備済み（計71件、`docker-compose exec php bash` →
-  `php artisan test` で実行）。
+  （取引チャット・評価）に基づくFeatureテストと、不具合・セキュリティ修正の回帰テストを整備済み
+  （計92件）。
+- 実行は `docker-compose exec -u www-data php php artisan test`。rootで実行すると
+  `storage/` 配下（ログや変換済みビュー）がrootの持ち物になり、画面やテストが
+  Permission deniedになる。
 - `phpunit.xml` はSQLite（インメモリ）を使う設定にしてある。ローカルMySQL開発用DBには接続しない
   （RefreshDatabaseで開発データが消えるのを防ぐため）。
 - `docker/php/Dockerfile` にテスト用の `pdo_sqlite`・`gd`（`UploadedFile::fake()->image()`用）拡張を
@@ -39,9 +42,6 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 ## 未対応で気づいている軽微な不具合（優先度低）
 - `Item::user()`（app/Models/Item.php）が `belongsTo(Like::class)` になっている（本来は
   `belongsTo(User::class)`）。現状このリレーションはどこからも呼ばれておらず実害なし。
-- `ChatController::delete()` が、削除対象メッセージと同じ`created_at`の`ChatNotification`を
-  タイムスタンプ一致で探している。外部キーではなくタイムスタンプ一致という設計は本質的に脆い
-  （実運用ではほぼ同時に作られるため今のところ問題は出ていない）。
 - CSSに `@media` クエリが無く、レスポンシブ対応（PC/タブレット崩れ対策）が意図通り機能しているか
   未検証。
 
