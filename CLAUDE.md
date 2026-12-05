@@ -40,7 +40,7 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 ## テスト
 - `src/tests/Feature/` に案件シートのテストケース一覧（全15項目）・機能要件FN001〜FN016
   （取引チャット・評価）に基づくFeatureテストと、不具合・セキュリティ修正の回帰テストを整備済み
-  （計126件）。
+  （計127件）。
 - 実行は `docker-compose exec -u www-data php php artisan test`。rootで実行すると
   `storage/` 配下（ログや変換済みビュー）がrootの持ち物になり、画面やテストが
   Permission deniedになる。
@@ -50,9 +50,7 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
   追加済み。ローカルの通常動作（pdo_mysql）には影響しない。
 - `UserFactory`/`ItemFactory` は実際のスキーマ（`user_name`列など）に合わせてある。
 
-## 未対応で気づいている軽微な不具合（優先度低）
-- `Item::user()`（app/Models/Item.php）が `belongsTo(Like::class)` になっている（本来は
-  `belongsTo(User::class)`）。現状このリレーションはどこからも呼ばれておらず実害なし。
+## 画面幅
 - 案件シートが求めるレスポンシブ対応はPC（1400〜1540px）とタブレット（768〜850px）。
   スマホ幅（767px以下）の指定は各CSSの末尾にまとめてあり、それより広い幅の表示には影響しない。
   商品詳細のデザイン（Figma）は案件シートのリンクから確認できる。
@@ -60,7 +58,9 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 ## 注意
 - `docker/mysql/data` はローカルMySQLの実データなので `.gitignore` で除外済み。今後もコミットしないこと。
 - `.env` はコミットしない（`src/.gitignore` で除外済み）。秘匿情報はハードコーディングしない。
-- この作業環境（WSL）には`docker`コマンド・DBドライバが無く、Claude側ではテストやアプリの実行が
-  できない。動作確認は必ずユーザー側のDocker環境で行ってもらう。
+- WSLから `docker compose` が使える（2026-12-06に確認）。テストはClaude側でも
+  `docker compose exec -T -u www-data php php artisan test` で実行できる（`artisan tinker` は
+  `-e HOME=/tmp` も付ける）。WSL本体のPHPにはDB拡張が無いので、必ずコンテナの中で実行する。
+  使えないときは、ユーザー側で実行してもらう。
 - git運用は「featureブランチを切る→コミット→push→PR文案を提示→ユーザーがGitHub上でマージ・
   ブランチ削除→ローカルでmainをfast-forward同期→次の作業」を1サイクルとして繰り返している。
