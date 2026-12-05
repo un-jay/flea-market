@@ -1,6 +1,8 @@
 # flea-market
 
 Laravel製フリマアプリ。プログラミングスクールの卒業課題として制作した、副業応募用ポートフォリオ。
+アプリ名は meguri（めぐり）。ロゴは `src/public/images/logo.svg`、タブのアイコンは `src/public/favicon.ico`
+（どちらも白黒のモノクロ。ロゴの文字はフォントに依存しないよう図形で描いている）。
 
 ポートフォリオREADMEの書き方・秘匿情報の扱い等の共通方針は `~/.claude/CLAUDE.md` を参照。
 
