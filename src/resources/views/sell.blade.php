@@ -75,16 +75,16 @@
                     <div class="form-item__select">
                         <lael class="form-item__select-msg">選択肢を選んでください</lael>
                         <div class="form-item__options">
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="Panasonic">Panasonic</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="Shiseido">Shiseido</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="Elecom">Elecom</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="JA">JA</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="Rolex">Rolex</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="COACH">COACH</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="THERMOS">THERMOS</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="Apple">Apple</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="Anker">Anker</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="DeLonghi">DeLonghi</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="PASOMIRU">PASOMIRU</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="HOHOBENI">HOHOBENI</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="DATAKURA">DATAKURA</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="みほん農園">みほん農園</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="TOKINOWA">TOKINOWA</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="MIYABINE">MIYABINE</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="NUKUMO">NUKUMO</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="TOKOTEKU">TOKOTEKU</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="IKARIDO">IKARIDO</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="KORIMAME">KORIMAME</label>
                         </div>
                     </div>
                     <div class="form-item__error">

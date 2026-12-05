@@ -19,7 +19,7 @@ class ErrorHandlingTest extends TestCase
     {
         $item = Item::factory()->create();
         $commenter = User::factory()->create(['user_name' => 'コメントした人']);
-        (new Comment())->commentStore($commenter->id, ['item_id' => $item->id, 'content' => '気になります']);
+        (new Comment())->commentStore($commenter->id, $item->id, '気になります');
 
         $response = $this->get("/item/{$item->id}");
 
@@ -32,7 +32,7 @@ class ErrorHandlingTest extends TestCase
     {
         $item = Item::factory()->create();
         $commenter = User::factory()->create();
-        (new Comment())->commentStore($commenter->id, ['item_id' => $item->id, 'content' => '気になります']);
+        (new Comment())->commentStore($commenter->id, $item->id, '気になります');
 
         $response = $this->get("/item/{$item->id}");
 

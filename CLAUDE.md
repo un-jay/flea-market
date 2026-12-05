@@ -31,7 +31,7 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 ## テスト
 - `src/tests/Feature/` に案件シートのテストケース一覧（全15項目）・機能要件FN001〜FN016
   （取引チャット・評価）に基づくFeatureテストと、不具合・セキュリティ修正の回帰テストを整備済み
-  （計92件）。
+  （計97件）。
 - 実行は `docker-compose exec -u www-data php php artisan test`。rootで実行すると
   `storage/` 配下（ログや変換済みビュー）がrootの持ち物になり、画面やテストが
   Permission deniedになる。
