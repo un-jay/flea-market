@@ -27,8 +27,8 @@ class ProfileController extends Controller
         $file_name = null;
         if ($request->hasFile('profile_image')) {
             $dir = 'images';
-            $file_name = $request->file('profile_image')->getClientOriginalname();
-            $request->file('profile_image')->storeAs('public/' . $dir, $file_name);
+            // 利用者が付けたファイル名は使わず、サーバー側で名前と拡張子(中身から判定)を決める
+            $file_name = basename($request->file('profile_image')->store('public/' . $dir));
         }
 
         $user->profileUpload($data, $dir, $file_name);

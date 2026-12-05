@@ -82,7 +82,15 @@
                 </div>
                 <div class="nav-purchase">
                     <a href="/purchase/{{$item->id}}">購入手続きはこちらへ</a>
-                    <a href="/chat/{{$item->id}}">取引チャットはこちらへ</a>
+                    @if (!$isSeller)
+                        {{-- チャットの作成はCSRF確認のあるPOSTで行う(リンクを開くだけでは作られない) --}}
+                        <form action="/chat/{{$item->id}}/start" method="post">
+                            @csrf
+                            <button type="submit" class="nav-purchase__chat">取引チャットはこちらへ</button>
+                        </form>
+                    @elseif ($hasSellerChats)
+                        <a href="/chat/{{$item->id}}">取引チャットはこちらへ</a>
+                    @endif
                 </div>
                 <div class="description">
                     <label class="description__ttl">商品説明</label>

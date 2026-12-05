@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -50,6 +51,7 @@ class ProfileTest extends TestCase
 
     public function test_user_can_update_profile_with_new_image()
     {
+        Storage::fake();
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->post('/mypage/profile/upload', [
@@ -62,7 +64,10 @@ class ProfileTest extends TestCase
 
         $response->assertRedirect('/mypage?tab=sell');
         $user->refresh();
-        $this->assertStringContainsString('profile.jpg', $user->profile_image);
+        // ファイル名はサーバー側で付け直される
+        $this->assertStringStartsWith('storage/images/', $user->profile_image);
+        $this->assertStringNotContainsString('profile.jpg', $user->profile_image);
+        Storage::assertExists('public/images/' . basename($user->profile_image));
     }
 
     public function test_profile_update_requires_postal_code_in_correct_format()

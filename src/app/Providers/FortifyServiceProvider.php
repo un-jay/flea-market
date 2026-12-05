@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Contracts\LoginResponse;
 
@@ -41,7 +42,8 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $email = (string) $request->email;
+            // Fortifyは認証時にメールを小文字にするため、回数制限も小文字にそろえて数える
+            $email = Str::transliterate(Str::lower((string) $request->input('email')));
             return Limit::perMinute(10)->by($email . $request->ip());
         });
     }

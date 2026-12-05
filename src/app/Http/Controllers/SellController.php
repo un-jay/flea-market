@@ -24,13 +24,13 @@ class SellController extends Controller
         $data = $request->all();
 
         $dir = 'images';
-        $file_name = $request->file('item_image')->getClientOriginalname();
-        $request->file('item_image')->storeAs('public/' . $dir, $file_name);
+        // 利用者が付けたファイル名は使わず、サーバー側で名前と拡張子(中身から判定)を決める
+        $file_name = basename($request->file('item_image')->store('public/' . $dir));
 
         $item_data->itemStore($user->id, $data, $dir, $file_name);
 
         // 中間テーブルの同期
-        Item::find($item_data->id)->categories()->sync($data['categories']);
+        Item::find($item_data->id)->categories()->sync(array_values($data['categories']));
 
         return redirect('/mypage?tab=sell');
     }

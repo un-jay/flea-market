@@ -79,7 +79,6 @@
                         @elseif (isset($user->postal_code) && isset($user->address))
                             <div class="form-item__address">
                                 <p>〒<span>{{ $user->postal_code }}</span>&emsp;<span>{{ $user->address }}</span></p>
-                                <p>{{ $user->address }}</p>
                                 <input type="hidden" name="shipping_postal_code" value="{{ $user->postal_code }}">
                                 <input type="hidden" name="shipping_address" value="{{ $user->address }}">
                             </div>

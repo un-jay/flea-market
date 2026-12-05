@@ -144,6 +144,16 @@
     font-weight: bold;
 }
 
+.container-right .nav-purchase .nav-purchase__chat {
+    width: 90%;
+    padding: 5px;
+    border: none;
+    background-color: #ff5555;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
 .container-right .nav-purchase a:first-of-type {
     margin-bottom: 20px;
 }

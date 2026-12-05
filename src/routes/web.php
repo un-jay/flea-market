@@ -39,9 +39,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/purchase/address/{item_id}', [AddressController::class, 'address']);
     Route::post('/purchase/address/{item_id}/upload', [AddressController::class, 'upload']);
     Route::get('/chat/{item_id}', [ChatController::class, 'index']);
+    Route::post('/chat/{item_id}/start', [ChatController::class, 'start']);
     Route::post('/chat/{item_id}/create', [ChatController::class, 'create']);
     Route::post('/chat/{item_id}/update', [ChatController::class, 'update']);
     Route::post('/chat/{item_id}/delete', [ChatController::class, 'delete']);
     Route::post('/chat/{item_id}/complete', [ChatController::class, 'complete']);
+    Route::get('/chat-images/{chatMessage}', [ChatController::class, 'image'])->whereNumber('chatMessage');
 });
 

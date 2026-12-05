@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\ChatMessageRequest;
+use App\Http\Requests\CompleteRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Mail\CompleteMail;
 use App\Models\Item;
@@ -18,32 +20,34 @@ use App\Models\Rating;
 
 class ChatController extends Controller
 {
-    public function index(Request $request, Chat $chatData)
+    // 取引チャット開始(購入希望者が商品詳細から開く)
+    public function start($item_id, Chat $chatData)
     {
-        $chatter = Auth::user();
-        $thisChat = Chat::where('item_id', $request->item_id)
-            ->where(function ($query) use ($chatter) {
-                $query->where('buyer_id', $chatter->id)->orWhere('seller_id', $chatter->id);
-            })
-            ->first();
-        if ($thisChat === null) {
-            $sellerId = Item::findOrFail($request->item_id)->user_id;
-            $chatData->chatStore($chatter->id, $sellerId, $request->item_id);
-            $thisChat = Chat::where('item_id', $request->item_id)
-                ->where(function ($query) use ($chatter) {
-                    $query->where('buyer_id', $chatter->id)->orWhere('seller_id', $chatter->id);
-                })
-                ->first();
+        $user = Auth::user();
+        $item = Item::findOrFail($item_id);
+
+        // 出品者は自分の商品に新しいチャットを作れない
+        $isSeller = (int) $item->user_id === $user->id;
+        if (!$isSeller && !Chat::where('item_id', $item->id)->where('buyer_id', $user->id)->exists()) {
+            $chatData->chatStore($user->id, $item->user_id, $item->id);
         }
 
-        $isBuyer = false;
-        if ($chatter->id === $thisChat->buyer_id) {
-            $partner = User::where('id', $thisChat->seller_id)->first();
-            $isBuyer = true;
-        } else if ($chatter->id === $thisChat->seller_id) {
-            $partner = User::where('id', $thisChat->buyer_id)->first();
-            $isBuyer = false;
+        return redirect('/chat/' . $item->id);
+    }
+
+    // 取引チャット画面。表示するだけで、チャットは作らない
+    public function index(Request $request)
+    {
+        $chatter = Auth::user();
+        $thisChat = $this->findOwnChat($request);
+        if ($thisChat === null) {
+            abort_if($request->filled('chat_id'), 404);
+
+            return redirect('/item/' . $request->route('item_id'));
         }
+
+        $isBuyer = $chatter->id === $thisChat->buyer_id;
+        $partner = User::where('id', $isBuyer ? $thisChat->seller_id : $thisChat->buyer_id)->first();
         $chatMessages = ChatMessage::where('chat_id', $thisChat->id)->get();
 
         $items = Item::join('chats', 'items.id', '=', 'chats.item_id')
@@ -52,9 +56,9 @@ class ChatController extends Controller
             $query->where('chats.buyer_id', $chatter->id)->orWhere('chats.seller_id', $chatter->id);
             })
             ->where('chats.is_completed', '!=', true)
-            ->select('items.*')
+            ->select('items.*', 'chats.id as chat_id', 'chats.buyer_id as chat_buyer_id')
             ->selectRaw('MAX(chat_messages.created_at) as latest_message_at')
-            ->groupBy('items.id')
+            ->groupBy('items.id', 'chats.id')
             ->orderByDesc('latest_message_at')
             ->get();
         // $itemsは完了済みの取引を除いたサイドバー表示用の一覧なので、
@@ -62,6 +66,8 @@ class ChatController extends Controller
         // 含まれず取得できなくなってしまう。現在表示中の商品は完了有無に
         // 関わらず取得できるよう、別クエリで取得する
         $thisItem = Item::findOrFail($thisChat->item_id);
+        // 同じ商品に複数の購入希望者がいる場合に、サイドバーで区別するための名前
+        $buyerNames = User::whereIn('id', $items->pluck('chat_buyer_id'))->pluck('user_name', 'id');
 
         return view('chat', compact(
             'chatter',
@@ -70,7 +76,8 @@ class ChatController extends Controller
             'thisItem',
             'partner',
             'chatMessages',
-            'isBuyer'
+            'isBuyer',
+            'buyerNames'
         ));
     }
 
@@ -79,46 +86,26 @@ class ChatController extends Controller
     {
         $chatter = Auth::user();
         // 表示中のチャット
-        $thisChat = Chat::where('item_id', $request->item_id)
-            ->where(function ($query) use ($chatter) {
-                $query->where('buyer_id', $chatter->id)->orWhere('seller_id', $chatter->id);
-            })->first();
+        $thisChat = $this->findOwnChat($request);
+        abort_if($thisChat === null, 404);
         // 取引相手
-        if ($chatter->id === $thisChat->buyer_id) {
-            $partner = User::where('id', $thisChat->seller_id)->first();
-        } else if ($chatter->id === $thisChat->seller_id) {
-            $partner = User::where('id', $thisChat->buyer_id)->first();
-        }
+        $partnerId = $chatter->id === $thisChat->buyer_id ? $thisChat->seller_id : $thisChat->buyer_id;
         $chatMessage = $request->message;
-        // 最新のチャット通知
-        $latestChatNotification = ChatNotification::where('chat_id', $thisChat->id)->latest()->first();
-        $messageCount = 1;
-        if (!is_null($latestChatNotification) && $latestChatNotification->receiver_id === $partner->id) {
-            // 最新のチャット通知が存在し、通知の受け手が取引相手の場合は、未読メッセージカウントを+1する
-            $messageCount = $latestChatNotification->message_count + 1;
-        } else {
-            // 最新のチャット通知が存在しない、または通知の受け手が取引相手ではない場合は、未読レコードに既読フラグをつける
-            while (ChatNotification::where('chat_id', $thisChat->id)->where('receiver_id', $chatter->id)->where('is_read', false)->first() !== null) {
-                $tmpChatNotification = ChatNotification::where('chat_id', $thisChat->id)->where('receiver_id', $chatter->id)->where('is_read', false)->first();
-                $tmpChatNotification->update([
-                    'is_read' => true,
-                ]);
-                $tmpChatNotification->touch();
-            }
-        }
 
-        $dir = null;
-        $file_name = null;
-        if ($request->image !== null) {
-            $dir = 'images';
-            $file_name = $request->file('image')->getClientOriginalname();
-            $request->file('image')->storeAs('public/' . $dir, $file_name);
-        }
+        // 返信するので、自分宛ての未読は既読にする
+        ChatNotification::where('chat_id', $thisChat->id)->where('receiver_id', $chatter->id)
+            ->where('is_read', false)->update(['is_read' => true]);
+        // 相手の未読件数に1を足す
+        $messageCount = (int) ChatNotification::where('chat_id', $thisChat->id)->where('receiver_id', $partnerId)
+            ->where('is_read', false)->max('message_count') + 1;
 
-        $chatMessageData->chatMessageStore($thisChat->id, $chatter->id, $chatMessage, $dir, $file_name);
-        $chatNotificationData->chatNotificationStore($thisChat->id, $partner->id, $messageCount);
+        // 添付画像は取引の当事者だけが見られるよう、公開フォルダの外に保存する
+        $imagePath = $request->hasFile('image') ? $request->file('image')->store('chat-images') : null;
 
-        return back();
+        $chatMessageData->chatMessageStore($thisChat->id, $chatter->id, $chatMessage, $imagePath);
+        $chatNotificationData->chatNotificationStore($thisChat->id, $partnerId, $messageCount);
+
+        return $this->redirectToChat($thisChat);
     }
 
     public function update(ChatMessageRequest $request)
@@ -134,7 +121,7 @@ class ChatController extends Controller
         ]);
         $thisChatMessage->touch();
 
-        return back();
+        return $this->redirectToChat($thisChatMessage->chat);
     }
 
     public function delete(Request $request)
@@ -145,34 +132,60 @@ class ChatController extends Controller
             abort(403);
         }
 
-        $thisChatNotification = ChatNotification::where('created_at', $thisChatMessage->created_at)->first();
+        $chat = $thisChatMessage->chat;
+        $receiverId = $thisChatMessage->sender_id === $chat->buyer_id ? $chat->seller_id : $chat->buyer_id;
+        $imagePath = $thisChatMessage->image;
 
-        if ($thisChatNotification->is_read === false && $thisChatNotification->message_count > 1) {
-            $tmpChatNotification = ChatNotification::where('is_read', false)->first();
-            $tmpChatNotification->update([
-                'message_count' => $tmpChatNotification->message_count - 1,
-            ]);
-            $tmpChatNotification->touch();
+        DB::transaction(function () use ($thisChatMessage, $chat, $receiverId) {
+            // 通知は必ず「このチャットの、このメッセージの受け手」に絞って扱う
+            $unread = ChatNotification::where('chat_id', $chat->id)
+                ->where('receiver_id', $receiverId)
+                ->where('is_read', false);
+            $unreadCount = (int) (clone $unread)->max('message_count');
+            // 未読なのは送信者の新しい方からunreadCount件。削除対象がその中にあれば未読件数を1減らす
+            $newerCount = ChatMessage::where('chat_id', $chat->id)
+                ->where('sender_id', $thisChatMessage->sender_id)
+                ->where('id', '>', $thisChatMessage->id)
+                ->count();
+            if ($newerCount < $unreadCount) {
+                (clone $unread)->orderByDesc('message_count')->orderByDesc('id')->first()->delete();
+            }
+
+            $thisChatMessage->delete();
+        });
+
+        // 添付画像もあわせて削除する
+        if ($thisChatMessage->hasPrivateImage()) {
+            Storage::delete($imagePath);
         }
 
-        $thisChatMessage->delete();
-        $thisChatNotification->delete();
-
-        return back();
+        return $this->redirectToChat($chat);
     }
 
-    public function complete(Request $request, Rating $ratingData)
+    // 添付画像の表示(取引の当事者のみ)
+    public function image(ChatMessage $chatMessage)
+    {
+        $chat = $chatMessage->chat;
+        abort_unless(in_array(Auth::id(), [$chat->buyer_id, $chat->seller_id], true), 403);
+        abort_unless($chatMessage->hasPrivateImage() && Storage::exists($chatMessage->image), 404);
+
+        return Storage::response($chatMessage->image, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function complete(CompleteRequest $request, Rating $ratingData)
     {
         $chatter = Auth::user();
-        $thisChat = Chat::where('item_id', $request->item_id)
-            ->where(function ($query) use ($chatter) {
-                $query->where('buyer_id', $chatter->id)->orWhere('seller_id', $chatter->id);
-            })->first();
-        if ($chatter->id === $thisChat->buyer_id) {
-            $partner = User::where('id', $thisChat->seller_id)->first();
-        } else if ($chatter->id === $thisChat->seller_id) {
-            $partner = User::where('id', $thisChat->buyer_id)->first();
-        }
+        $thisChat = $this->findOwnChat($request);
+        abort_if($thisChat === null, 404);
+        // 自分自身は評価できない
+        abort_if($thisChat->buyer_id === $thisChat->seller_id, 403);
+        $isBuyer = $chatter->id === $thisChat->buyer_id;
+        // 出品者は購入者が取引を完了した後にだけ評価できる(FN013)。画面の表示だけでなくここでも確認する
+        abort_if(!$isBuyer && !$thisChat->is_completed, 403);
+        $partner = User::where('id', $isBuyer ? $thisChat->seller_id : $thisChat->buyer_id)->first();
 
         // 二重送信防止（仕様書には無い対応）：購入処理と同様、連打や通信の遅延・リトライで
         // 同じ相手への評価が複数回登録されてしまう可能性があるため、行ロックを取って
@@ -181,7 +194,8 @@ class ChatController extends Controller
             $lockedChat = Chat::where('id', $thisChat->id)->lockForUpdate()->first();
 
             $existingRating = Rating::where('evaluator_id', $chatter->id)
-                ->where('item_id', $request->item_id)
+                ->where('evaluated_id', $partner->id)
+                ->where('item_id', $thisChat->item_id)
                 ->exists();
 
             if ($existingRating) {
@@ -189,7 +203,7 @@ class ChatController extends Controller
                 return true;
             }
 
-            $ratingData->ratingStore($chatter->id, $partner->id, $request->item_id, $request->score);
+            $ratingData->ratingStore($chatter->id, $partner->id, $thisChat->item_id, $request->score);
 
             $lockedChat->update([
                 'is_completed' => true,
@@ -215,5 +229,31 @@ class ChatController extends Controller
         }
 
         return redirect('/');
+    }
+
+    // ログイン中のユーザーが当事者のチャットを取得する
+    private function findOwnChat(Request $request): ?Chat
+    {
+        $userId = Auth::id();
+        $query = Chat::where('item_id', $request->route('item_id'))
+            ->where(function ($query) use ($userId) {
+                $query->where('buyer_id', $userId)->orWhere('seller_id', $userId);
+            });
+
+        // 出品者は同じ商品に複数のチャットを持つため、chat_idで指定する
+        $chatId = $request->input('chat_id');
+        if ($chatId !== null) {
+            return $query->where('id', is_scalar($chatId) ? (int) $chatId : 0)->first();
+        }
+
+        // 指定がなければ、新しいメッセージがあるチャットを選ぶ
+        return $query->orderByDesc(
+            ChatMessage::selectRaw('COALESCE(MAX(id), 0)')->whereColumn('chat_id', 'chats.id')
+        )->orderByDesc('id')->first();
+    }
+
+    private function redirectToChat(Chat $chat)
+    {
+        return redirect('/chat/' . $chat->item_id . '?chat_id=' . $chat->id);
     }
 }

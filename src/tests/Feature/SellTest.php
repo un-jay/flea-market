@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SellTest extends TestCase
@@ -15,6 +16,7 @@ class SellTest extends TestCase
 
     public function test_authenticated_user_can_list_item_with_category_status_name_description_price()
     {
+        Storage::fake();
         $user = User::factory()->create();
         $category = Category::create(['category_name' => '家電']);
 
