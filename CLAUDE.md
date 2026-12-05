@@ -34,11 +34,13 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 - 環境変数は `STRIPE_SECRET` と `STRIPE_WEBHOOK_SECRET`。値はユーザーが `.env` とRenderに直接入力する。
   `STRIPE_SECRET` 未設定なら決済画面なしで購入完了（テストは `tests/TestCase.php` で常に未設定にする）。
 - コンビニ払いは決済後にアプリへ戻らないため、`POST /stripe/webhook` の通知で購入完了にする。
+- ローカルと本番は同じStripeテスト環境を使うので、通知はローカルの決済分も本番に届く。決済のmetadata `site` が
+  自分のホストと違うものは記録しない。ローカルの `STRIPE_WEBHOOK_SECRET` は、Stripe CLIを使うとき以外は空にする。
 
 ## テスト
 - `src/tests/Feature/` に案件シートのテストケース一覧（全15項目）・機能要件FN001〜FN016
   （取引チャット・評価）に基づくFeatureテストと、不具合・セキュリティ修正の回帰テストを整備済み
-  （計125件）。
+  （計126件）。
 - 実行は `docker-compose exec -u www-data php php artisan test`。rootで実行すると
   `storage/` 配下（ログや変換済みビュー）がrootの持ち物になり、画面やテストが
   Permission deniedになる。
