@@ -43,5 +43,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/{item_id}/update', [ChatController::class, 'update']);
     Route::post('/chat/{item_id}/delete', [ChatController::class, 'delete']);
     Route::post('/chat/{item_id}/complete', [ChatController::class, 'complete']);
+    Route::get('/chat-images/{chatMessage}', [ChatController::class, 'image'])->whereNumber('chatMessage');
 });
 

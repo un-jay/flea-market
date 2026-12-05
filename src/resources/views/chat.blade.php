@@ -114,7 +114,7 @@
                             <div class="comment-data__content right" id="view-message-{{ $chatMessage->id }}">
                                 @if ($chatMessage->image !== null)
                                     <div>
-                                        <img src="{{ asset($chatMessage->image) }}">
+                                        <img src="{{ $chatMessage->imageUrl() }}">
                                     </div>
                                 @endif
                                 <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
@@ -122,7 +122,7 @@
                             <div class="comment-data__content right" id="edit-form-{{ $chatMessage->id }}" style="display: none;">
                                 @if ($chatMessage->image !== null)
                                     <div>
-                                        <img src="{{ asset($chatMessage->image) }}">
+                                        <img src="{{ $chatMessage->imageUrl() }}">
                                     </div>
                                 @endif
                                 <form action="/chat/{{ $thisItem->id }}/update" class="update-form" method="post">
@@ -161,7 +161,7 @@
                             </div>
                             <div class="comment-data__content">
                                 @if ($chatMessage->image !== null)
-                                    <img src="{{ asset($chatMessage->image) }}">
+                                    <img src="{{ $chatMessage->imageUrl() }}">
                                 @endif
                                 <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
                             </div>

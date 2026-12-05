@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -49,6 +50,7 @@ class ChatMessageSendTest extends TestCase
 
     public function test_authenticated_user_can_send_message_with_image()
     {
+        Storage::fake();
         [$buyer, , $item] = $this->createChat();
 
         $response = $this->actingAs($buyer)->post("/chat/{$item->id}/create", [

@@ -7,6 +7,7 @@ use App\Http\Requests\ChatMessageRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Mail\CompleteMail;
 use App\Models\Item;
@@ -107,15 +108,10 @@ class ChatController extends Controller
             }
         }
 
-        $dir = null;
-        $file_name = null;
-        if ($request->image !== null) {
-            $dir = 'images';
-            $file_name = $request->file('image')->getClientOriginalname();
-            $request->file('image')->storeAs('public/' . $dir, $file_name);
-        }
+        // 添付画像は取引の当事者だけが見られるよう、公開フォルダの外に保存する
+        $imagePath = $request->hasFile('image') ? $request->file('image')->store('chat-images') : null;
 
-        $chatMessageData->chatMessageStore($thisChat->id, $chatter->id, $chatMessage, $dir, $file_name);
+        $chatMessageData->chatMessageStore($thisChat->id, $chatter->id, $chatMessage, $imagePath);
         $chatNotificationData->chatNotificationStore($thisChat->id, $partner->id, $messageCount);
 
         return back();
@@ -155,10 +151,30 @@ class ChatController extends Controller
             $tmpChatNotification->touch();
         }
 
+        $imagePath = $thisChatMessage->image;
+
         $thisChatMessage->delete();
         $thisChatNotification->delete();
 
+        // 添付画像もあわせて削除する
+        if ($thisChatMessage->hasPrivateImage()) {
+            Storage::delete($imagePath);
+        }
+
         return back();
+    }
+
+    // 添付画像の表示(取引の当事者のみ)
+    public function image(ChatMessage $chatMessage)
+    {
+        $chat = $chatMessage->chat;
+        abort_unless(in_array(Auth::id(), [$chat->buyer_id, $chat->seller_id], true), 403);
+        abort_unless($chatMessage->hasPrivateImage() && Storage::exists($chatMessage->image), 404);
+
+        return Storage::response($chatMessage->image, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function complete(Request $request, Rating $ratingData)
