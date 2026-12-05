@@ -275,13 +275,23 @@ main {
 }
 
 /* 取引チャット送信 */
-.create-form {
+.create-area {
     width: 80%;
+    position: fixed;
+    bottom: 5px;
+}
+
+.create-area > .form-item__error {
+    width: fit-content;
+    padding: 2px 5px;
+    background-color: white;
+}
+
+.create-form {
+    width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: fixed;
-    bottom: 5px;
 }
 
 .create-form .form-item__textarea {

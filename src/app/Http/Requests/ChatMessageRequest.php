@@ -32,7 +32,7 @@ class ChatMessageRequest extends FormRequest
     public function messages()
     {
         return [
-            'message.required' => ':attributeを入力して下さい',
+            'message.required' => ':attributeを入力してください',
             'message.max' => ':attributeは:max文字以内で入力してください',
             'image.mimes' => '「.png」または「.jpeg」形式でアップロードしてください',
             'image.mimetypes' => '「.png」または「.jpeg」形式でアップロードしてください',
