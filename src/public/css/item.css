@@ -158,6 +158,15 @@
     margin-bottom: 20px;
 }
 
+.container-right .nav-purchase__sold {
+    width: 90%;
+    padding: 5px;
+    background-color: #cccccc;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+}
+
 /* 商品説明 */
 .container-right .description {
     margin-bottom: 20px;
