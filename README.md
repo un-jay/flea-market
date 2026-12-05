@@ -128,7 +128,7 @@ sequenceDiagram
   による行ロックで二重送信を防止しています（上記シーケンス図の分岐部分）。仕様書には無い対応です。
 - バリデーションはコントローラに直書きせず、`FormRequest`（`ItemRequest`、`PurchaseRequest`、`CommentRequest`など）に分離し、見通しを良くしています。
 - 取引チャットはメッセージの編集・削除や取引完了操作、未読通知まで含めて実装し、単なる一覧・詳細のCRUDで終わらないようにしました。
-- 案件シートのテストケース一覧・機能要件をもとにしたFeatureテスト（97件）を整備し、GitHub Actionsで
+- 案件シートのテストケース一覧・機能要件をもとにしたFeatureテスト（99件）を整備し、GitHub Actionsで
   push・PR時に自動実行するようにしています。
 - ローカル開発はDocker（nginx + PHP-FPM + MySQL）で環境差異なく再現できるようにし、本番はRender + Neon(PostgreSQL)で無料の範囲で公開できる構成にしています。
 - 本番用の接続情報やAPP_KEYはコードに含めず、すべて環境変数経由で読み込む形にしています。
