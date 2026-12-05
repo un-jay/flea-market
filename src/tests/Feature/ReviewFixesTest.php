@@ -116,6 +116,17 @@ class ReviewFixesTest extends TestCase
             ->assertDontSee('革靴');
     }
 
+    public function test_array_search_parameters_do_not_cause_server_error()
+    {
+        $user = User::factory()->create();
+
+        foreach (['/?keyword[]=a', '/search?keyword[]=a', '/search?is_mylist[]=1'] as $url) {
+            $this->get($url)->assertOk();
+            $this->actingAs($user)->get($url)->assertOk();
+            auth()->logout();
+        }
+    }
+
     public function test_chat_edit_error_is_shown_above_the_edit_field()
     {
         $buyer = User::factory()->create();

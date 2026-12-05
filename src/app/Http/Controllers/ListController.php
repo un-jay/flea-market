@@ -26,6 +26,7 @@ class ListController extends Controller
     // 商品リスト一覧画面
     public function list(Request $request, Item $items)
     {
+        $this->dropArrayParameters($request);
         $user = Auth::user();
         $isMyList = FALSE;
 
@@ -68,9 +69,20 @@ class ListController extends Controller
         return view('list', compact('items', 'isMyList'));
     }
 
+    // URLを書き換えて検索条件を配列にされた場合は、指定がないものとして扱う(そのままだと500エラーになる)
+    private function dropArrayParameters(Request $request): void
+    {
+        foreach (['keyword', 'is_mylist'] as $key) {
+            if (is_array($request->query($key))) {
+                $request->query->remove($key);
+            }
+        }
+    }
+
     // 検索
     public function search(Request $request)
     {
+        $this->dropArrayParameters($request);
         $user = Auth::user();
         $items = Item::KeywordSearch($request->keyword)->get(); // キーワードと一致する商品を取得
         $isMyList = $request->is_mylist;
