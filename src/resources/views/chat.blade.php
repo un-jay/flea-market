@@ -40,7 +40,12 @@
             <div class="side-container__title">その他の取引</div>
             @foreach ($items as $item)
                 <div class="side-container__chat-nav">
-                    <a href="/chat/{{$item->id}}">{{ $item->item_name }}</a>
+                    <a href="/chat/{{$item->id}}?chat_id={{$item->chat_id}}">
+                        {{ $item->item_name }}
+                        @if ($items->where('id', $item->id)->count() > 1)
+                            ({{ $buyerNames[$item->chat_buyer_id] ?? '' }})
+                        @endif
+                    </a>
                 </div>
             @endforeach
         </div>
@@ -69,6 +74,7 @@
                                 </div>
                                 <form id="rating-form" action="/chat/{{$thisItem->id}}/complete" method="POST">
                                     @csrf
+                                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
                                     <div id="star-rating" class="star-rating">
                                         <div class="star-rating__title">今回の取引はどうでしたか？</div>
                                         @foreach (range(1, 5) as $i)
@@ -127,6 +133,7 @@
                                 @endif
                                 <form action="/chat/{{ $thisItem->id }}/update" class="update-form" method="post">
                                     @csrf
+                                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
                                     <input type="hidden" name="message_id" value="{{ $chatMessage->id }}">
                                     <textarea class="form__textarea" name="message">{{ $chatMessage->message }}</textarea>
                                     <div class="form__btn">
@@ -139,6 +146,7 @@
                                 <button type="button" onclick="showEditForm({{ $chatMessage->id }})" class="form__btn-submit">編集</button>
                                 <form action="/chat/{{ $thisItem->id }}/delete" class="delete-form" method="post">
                                     @csrf
+                                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
                                     <div class="form__btn">
                                         <input type="hidden" name="message_id" value="{{ $chatMessage->id }}">
                                         <button class="form__btn-submit" type="submit">削除</button>
@@ -170,6 +178,7 @@
                 @endforeach
                 <form action="/chat/{{ $thisItem->id }}/create" class="create-form" method="post" enctype="multipart/form-data">
                     @csrf
+                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
                     <textarea id="chatInput" class="form-item__textarea" name="message" value="{{ old('message') }}"></textarea>
                     <div class="form-item__img" id="preview">
                         <label for="item_img" class="form-item__img-msg" id="btn_add-figure">

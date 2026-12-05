@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\Chat;
 use App\Models\ChatNotification;
 use App\Models\Rating;
+use App\Models\User;
 
 class MypageController extends Controller
 {
@@ -36,14 +37,14 @@ class MypageController extends Controller
                 $query->where('buyer_id', '=', $user->id)->orWhere('seller_id', '=', $user->id);
             })
             ->get();
-        $chatItemIds = $chats->pluck('item_id');
+        $chatIds = $chats->pluck('id');
         $chatNotificationCounts = [];
         $chatNotificationCountSum = 0;
         if ($chats->isNotEmpty()) {
             foreach ($chats as $chat) {
                 if (ChatNotification::where('receiver_id', '=', $user->id)->where('chat_id', '=', $chat->id)->where('is_read', '=', false)->max('message_count') !== null) {
-                    $chatNotificationCounts[$chat->item_id] = ChatNotification::where('receiver_id', '=', $user->id)->where('chat_id', '=', $chat->id)->where('is_read', '=', false)->max('message_count');
-                    $chatNotificationCountSum += $chatNotificationCounts[$chat->item_id];
+                    $chatNotificationCounts[$chat->id] = ChatNotification::where('receiver_id', '=', $user->id)->where('chat_id', '=', $chat->id)->where('is_read', '=', false)->max('message_count');
+                    $chatNotificationCountSum += $chatNotificationCounts[$chat->id];
                 }
             }
         }
@@ -66,17 +67,20 @@ class MypageController extends Controller
             if ($chats->isNotEmpty()) {
                 $items = Item::join('chats', 'items.id', '=', 'chats.item_id')
                     ->leftJoin('chat_messages', 'chats.id', '=', 'chat_messages.chat_id')
-                    ->whereIn('item_id', $chatItemIds)
-                    ->where('is_completed', '=', false)
-                    ->select('items.*')
+                    // 自分が当事者のチャットを1件ずつ並べる
+                    ->whereIn('chats.id', $chatIds)
+                    ->select('items.*', 'chats.id as chat_id', 'chats.buyer_id as chat_buyer_id')
                     ->selectRaw('MAX(chat_messages.created_at) as latest_message_at')
-                    ->groupBy('items.id')
+                    ->groupBy('items.id', 'chats.id')
                     ->orderByDesc('latest_message_at')
                     ->get();
             }
             $isTradeItem = TRUE;
         }
 
-        return view('mypage', compact('user', 'ratingScoreAverage', 'hasRatings', 'chatNotificationCounts', 'chatNotificationCountSum', 'items', 'isSellItem', 'isBuyItem', 'isTradeItem'));
+        // 同じ商品に複数の購入希望者がいる場合に区別するための名前
+        $buyerNames = User::whereIn('id', $chats->pluck('buyer_id'))->pluck('user_name', 'id');
+
+        return view('mypage', compact('user', 'ratingScoreAverage', 'hasRatings', 'chatNotificationCounts', 'chatNotificationCountSum', 'items', 'isSellItem', 'isBuyItem', 'isTradeItem', 'buyerNames'));
     }
 }

@@ -40,7 +40,7 @@ flowchart TD
     Detail -->|コメント投稿・いいね| Detail
     Detail -->|購入する| Purchase[購入手続き]
     Purchase -->|購入する| MypageBuy[購入完了 / マイページ]
-    Detail -->|出品者にチャット| Chat[取引チャット]
+    Detail -->|出品者にチャット（開始はPOST）| Chat[取引チャット]
     MypageBuy -.->|取引チャットへ| Chat
     Chat -->|取引を完了する + 評価| Complete[評価登録 / 完了通知メール]
     List -->|出品する| Sell[商品出品]

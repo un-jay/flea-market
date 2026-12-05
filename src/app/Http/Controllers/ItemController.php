@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Models\Comment;
 use App\Models\Like;
+use App\Models\Chat;
 
 class ItemController extends Controller
 {
@@ -50,7 +51,11 @@ class ItemController extends Controller
             $isMyCommentList[$commentUser['user_id']] = $user !== null && $commentUser['user_id'] == $user->id;
         }
 
-        return view('item', compact('user', 'item', 'categoryNames', 'likes', 'is_like', 'commentUsers', 'is_comment', 'isMyCommentList'));
+        // 出品者には、購入希望者とのチャットがある場合だけ入口を表示する
+        $isSeller = $user !== null && (int) $item->user_id === $user->id;
+        $hasSellerChats = $isSeller && Chat::where('item_id', $item->id)->where('seller_id', $user->id)->exists();
+
+        return view('item', compact('user', 'item', 'categoryNames', 'likes', 'is_like', 'commentUsers', 'is_comment', 'isMyCommentList', 'isSeller', 'hasSellerChats'));
     }
 
     // コメント機能

@@ -74,17 +74,22 @@
             <div class="container__list">
                 @foreach ($items as $item)
                     @if ($isTradeItem)
-                        <a class="container__item" href="/chat/{{$item->id}}">
+                        <a class="container__item" href="/chat/{{$item->id}}?chat_id={{$item->chat_id}}">
                     @else
                         <a class="container__item" href="/item/{{$item->id}}">
                     @endif
                             <div class="container__item-img">
                                 <img src="{{ asset($item->item_image) }}" alt="">
-                                @if (request()->fullUrl() === url('/mypage?tab=trade') && isset($chatNotificationCounts[$item->id]) && $chatNotificationCounts[$item->id] > 0)
-                                    <label class="label__notification-count">{{ $chatNotificationCounts[$item->id] }}</label>
+                                @if (request()->fullUrl() === url('/mypage?tab=trade') && isset($chatNotificationCounts[$item->chat_id]) && $chatNotificationCounts[$item->chat_id] > 0)
+                                    <label class="label__notification-count">{{ $chatNotificationCounts[$item->chat_id] }}</label>
                                 @endif
                             </div>
-                            <p class="container__item-name">{{ $item->item_name }}</p>
+                            <p class="container__item-name">
+                                {{ $item->item_name }}
+                                @if ($isTradeItem && $items->where('id', $item->id)->count() > 1)
+                                    ({{ $buyerNames[$item->chat_buyer_id] ?? '' }})
+                                @endif
+                            </p>
                         </a>
                 @endforeach
             </div>
