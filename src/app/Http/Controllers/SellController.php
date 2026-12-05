@@ -30,7 +30,7 @@ class SellController extends Controller
         $item_data->itemStore($user->id, $data, $dir, $file_name);
 
         // 中間テーブルの同期
-        Item::find($item_data->id)->categories()->sync($data['categories']);
+        Item::find($item_data->id)->categories()->sync(array_values($data['categories']));
 
         return redirect('/mypage?tab=sell');
     }

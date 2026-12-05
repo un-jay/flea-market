@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\ChatMessageRequest;
+use App\Http\Requests\CompleteRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -177,18 +178,20 @@ class ChatController extends Controller
         ]);
     }
 
-    public function complete(Request $request, Rating $ratingData)
+    public function complete(CompleteRequest $request, Rating $ratingData)
     {
         $chatter = Auth::user();
         $thisChat = Chat::where('item_id', $request->item_id)
             ->where(function ($query) use ($chatter) {
                 $query->where('buyer_id', $chatter->id)->orWhere('seller_id', $chatter->id);
             })->first();
-        if ($chatter->id === $thisChat->buyer_id) {
-            $partner = User::where('id', $thisChat->seller_id)->first();
-        } else if ($chatter->id === $thisChat->seller_id) {
-            $partner = User::where('id', $thisChat->buyer_id)->first();
-        }
+        abort_if($thisChat === null, 404);
+        // 自分自身は評価できない
+        abort_if($thisChat->buyer_id === $thisChat->seller_id, 403);
+        $isBuyer = $chatter->id === $thisChat->buyer_id;
+        // 出品者は購入者が取引を完了した後にだけ評価できる(FN013)。画面の表示だけでなくここでも確認する
+        abort_if(!$isBuyer && !$thisChat->is_completed, 403);
+        $partner = User::where('id', $isBuyer ? $thisChat->seller_id : $thisChat->buyer_id)->first();
 
         // 二重送信防止（仕様書には無い対応）：購入処理と同様、連打や通信の遅延・リトライで
         // 同じ相手への評価が複数回登録されてしまう可能性があるため、行ロックを取って

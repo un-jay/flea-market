@@ -193,6 +193,11 @@
                         {{ $message }}
                     @enderror
                 </div>
+                <div class="form-item__error">
+                    @error('score')
+                        {{ $message }}
+                    @enderror
+                </div>
             </div>
         </div>
     </main>
