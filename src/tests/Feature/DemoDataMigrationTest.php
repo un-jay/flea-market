@@ -33,7 +33,7 @@ class DemoDataMigrationTest extends TestCase
             'user_name' => '出品者デモ',
             'address' => '東京都サンプル区見本町1-2-3',
         ]);
-        $this->assertDatabaseHas('items', ['id' => $item->id, 'brand_name' => 'KUTSUNE']);
+        $this->assertDatabaseHas('items', ['id' => $item->id, 'brand_name' => 'TOKOTEKU']);
     }
 
     public function test_changed_or_added_data_is_kept()

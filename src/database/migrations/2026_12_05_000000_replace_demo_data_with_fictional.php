@@ -18,14 +18,14 @@ return new class extends Migration
         $items = [
             [1, '腕時計', 'Rolex', 'TOKINOWA'],
             [2, 'HDD', 'Elecom', 'DATAKURA'],
-            [3, '玉ねぎ3束', 'JA', 'めぐり農園'],
-            [4, '革靴', 'Rolex', 'KUTSUNE'],
-            [5, 'ノートPC', 'Panasonic', 'NORTHLEAF'],
+            [3, '玉ねぎ3束', 'JA', 'みほん農園'],
+            [4, '革靴', 'Rolex', 'TOKOTEKU'],
+            [5, 'ノートPC', 'Panasonic', 'PASOMIRU'],
             [6, 'マイク', 'Elecom', 'DATAKURA'],
             [7, 'ショルダーバッグ', 'COACH', 'MIYABINE'],
             [8, 'タンブラー', 'THERMOS', 'NUKUMO'],
-            [9, 'コーヒーミル', 'DeLonghi', 'MAMEHIKI'],
-            [10, 'メイクセット', 'Shiseido', 'IRODORI'],
+            [9, 'コーヒーミル', 'DeLonghi', 'KORIMAME'],
+            [10, 'メイクセット', 'Shiseido', 'HOHOBENI'],
         ];
 
         foreach ($items as [$id, $name, $oldBrand, $newBrand]) {
