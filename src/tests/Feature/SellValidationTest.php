@@ -38,6 +38,29 @@ class SellValidationTest extends TestCase
         $this->assertDatabaseCount('items', 0);
     }
 
+    public function test_input_is_kept_after_validation_error()
+    {
+        Storage::fake('local');
+        $user = User::factory()->create();
+        $category = Category::create(['category_name' => '家電']);
+
+        $response = $this->actingAs($user)
+            ->from('/sell')
+            ->followingRedirects()
+            ->post('/sell/create', $this->input([
+                'item_name' => '',
+                'description' => '残ってほしい説明',
+                'categories' => [$category->id],
+                'brand_name' => 'NUKUMO',
+                'status' => 3,
+            ]));
+
+        $response->assertSee('>残ってほしい説明</textarea>', false);
+        $this->assertMatchesRegularExpression('/value="' . $category->id . '"\s+checked/', $response->getContent());
+        $this->assertMatchesRegularExpression('/value="NUKUMO"\s+checked/', $response->getContent());
+        $this->assertMatchesRegularExpression('/value="3"\s+checked/', $response->getContent());
+    }
+
     public function test_item_can_be_listed_without_brand_name()
     {
         Storage::fake('local');

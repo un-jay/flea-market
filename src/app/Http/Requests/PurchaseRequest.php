@@ -25,9 +25,10 @@ class PurchaseRequest extends FormRequest
     public function rules()
     {
         return [
-            'payment_method' => 'required',
-            'shipping_postal_code' => 'required',
-            'shipping_address' => 'required',
+            'payment_method' => 'required|in:1,2',
+            'shipping_postal_code' => 'required|string|max:255',
+            'shipping_address' => 'required|string|max:255',
+            'shipping_building' => 'nullable|string|max:255',
         ];
     }
 

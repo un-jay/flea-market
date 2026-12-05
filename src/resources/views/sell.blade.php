@@ -17,7 +17,6 @@
                 <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
-                @csrf
                 <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
             </form>
             <nav class="header-nav">
@@ -61,7 +60,7 @@
                     <label class="form-item__ttl" for="category">カテゴリー</label>
                     <div class="form-item__checkbox">
                         @foreach ($categories as $category)
-                            <input type="checkbox" name="categories[]" id="{{ 'checkbox' . $category->id }}" value="{{ $category->id }}"><label for="{{ 'checkbox' . $category->id }}">{{ $category->category_name }}</label>
+                            <input type="checkbox" name="categories[]" id="{{ 'checkbox' . $category->id }}" value="{{ $category->id }}" @checked(in_array($category->id, (array) old('categories', [])))><label for="{{ 'checkbox' . $category->id }}">{{ $category->category_name }}</label>
                         @endforeach
                     </div>
                     <div class="form-item__error">
@@ -73,16 +72,10 @@
                     <div class="form-item__select">
                         <lael class="form-item__select-msg">選択肢を選んでください</lael>
                         <div class="form-item__options">
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="PASOMIRU">PASOMIRU</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="HOHOBENI">HOHOBENI</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="DATAKURA">DATAKURA</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="みほん農園">みほん農園</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="TOKINOWA">TOKINOWA</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="MIYABINE">MIYABINE</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="NUKUMO">NUKUMO</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="TOKOTEKU">TOKOTEKU</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="IKARIDO">IKARIDO</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="KORIMAME">KORIMAME</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="">指定しない</label>
+                            @foreach (['PASOMIRU', 'HOHOBENI', 'DATAKURA', 'みほん農園', 'TOKINOWA', 'MIYABINE', 'NUKUMO', 'TOKOTEKU', 'IKARIDO', 'KORIMAME'] as $brand)
+                                <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="{{ $brand }}" @checked(old('brand_name') === $brand)>{{ $brand }}</label>
+                            @endforeach
                         </div>
                     </div>
                     <div class="form-item__error">
@@ -96,10 +89,10 @@
                     <div class="form-item__select">
                         <lael class="form-item__select-msg">選択肢を選んでください</lael>
                         <div class="form-item__options">
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="1">良好</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="2">目立った傷や汚れなし</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="3">やや傷や汚れあり</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="4">状態が悪い</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="1" @checked((string) old('status') === '1')>良好</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="2" @checked((string) old('status') === '2')>目立った傷や汚れなし</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="3" @checked((string) old('status') === '3')>やや傷や汚れあり</label>
+                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="4" @checked((string) old('status') === '4')>状態が悪い</label>
                         </div>
                     </div>
                     <div class="form-item__error">
@@ -122,7 +115,7 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="description">商品説明</label>
-                    <textarea class="form-item__input" name="description" value="{{ old('description') }}"></textarea>
+                    <textarea class="form-item__input" name="description">{{ old('description') }}</textarea>
                     <div class="form-item__error">
                         @error('description')
                             {{ $message }}
@@ -195,6 +188,11 @@
         selects.forEach(select => {
             const dropdown = select.querySelector('.form-item__options');
             const options = dropdown.querySelectorAll('.form-item__option');
+            // 入力エラーで戻ってきた場合は、選択していた値を表示する
+            const checked = dropdown.querySelector('input:checked');
+            if (checked) {
+                select.querySelector('.form-item__select-msg').textContent = checked.parentElement.textContent;
+            }
             // セレクトボックスをクリックすると開く
             select.addEventListener('click', () => {
                 select.classList.add('open');

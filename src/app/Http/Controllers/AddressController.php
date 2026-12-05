@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\AddressRequest;
 use Illuminate\Support\Facades\Auth;
-use App\Models\User;
 
 class AddressController extends Controller
 {
@@ -17,9 +16,9 @@ class AddressController extends Controller
     }
 
     // 送付先住所変更処理
-    public function upload($item_id, Request $request, User $user)
+    public function upload($item_id, AddressRequest $request)
     {
-        $addressData = $request->all();
+        $addressData = $request->validated();
 
         $user = Auth::user();
         $user->addressUpload($addressData);

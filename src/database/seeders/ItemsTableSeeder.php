@@ -24,6 +24,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 1,
             'brand_name' => 'TOKINOWA',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -38,6 +39,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 2,
             'brand_name' => 'DATAKURA',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -52,6 +54,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 3,
             'brand_name' => 'みほん農園',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -66,6 +69,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 4,
             'brand_name' => 'TOKOTEKU',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -80,6 +84,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 1,
             'brand_name' => 'PASOMIRU',
             'is_sold' => 1,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -94,6 +99,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 2,
             'brand_name' => 'DATAKURA',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -108,6 +114,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 3,
             'brand_name' => 'MIYABINE',
             'is_sold' => 1,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -122,6 +129,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 4,
             'brand_name' => 'NUKUMO',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -136,6 +144,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 1,
             'brand_name' => 'KORIMAME',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);
@@ -150,6 +159,7 @@ class ItemsTableSeeder extends Seeder
             'status' => 2,
             'brand_name' => 'HOHOBENI',
             'is_sold' => 0,
+            'is_protected' => true,
             'created_at' => now()->subDays(rand(0, 3650)),
             'updated_at' => now(),
         ]);

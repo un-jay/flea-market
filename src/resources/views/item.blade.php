@@ -18,7 +18,6 @@
                 <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
-                @csrf
                 <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
             </form>
             <nav class="header-nav">
@@ -48,7 +47,22 @@
                 </div>
             </div>
             <div class="container-right">
-                <div class="item-name">{{ $item->item_name }}</div>
+                <div class="item-header">
+                    <div class="item-name">{{ $item->item_name }}</div>
+                    @if ($isSeller)
+                        <div class="item-delete">
+                            @if ($deleteBlockedReason === null)
+                                <form action="/item/{{$item->id}}/delete" method="post"
+                                    onsubmit="return confirm('この商品を削除しますか？削除すると元に戻せません。')">
+                                    @csrf
+                                    <button type="submit" class="item-delete__btn">この商品を削除する</button>
+                                </form>
+                            @else
+                                <p class="item-delete__note">{{ $deleteBlockedReason }}</p>
+                            @endif
+                        </div>
+                    @endif
+                </div>
                 <div class="brand-name">{{ $item->brand_name }}</div>
                 <div class="price">￥<span>{{ number_format($item->price) }}</span>（税込）</div>
                 <div class="like-comment">
@@ -81,7 +95,11 @@
                     </div>
                 </div>
                 <div class="nav-purchase">
-                    <a href="/purchase/{{$item->id}}">購入手続きはこちらへ</a>
+                    @if ($item->is_sold)
+                        <p class="nav-purchase__sold">この商品は売り切れました</p>
+                    @elseif (!$isSeller)
+                        <a href="/purchase/{{$item->id}}">購入手続きはこちらへ</a>
+                    @endif
                     @if (!$isSeller)
                         {{-- チャットの作成はCSRF確認のあるPOSTで行う(リンクを開くだけでは作られない) --}}
                         <form action="/chat/{{$item->id}}/start" method="post">
@@ -146,7 +164,7 @@
                     <form id="comment-form" action="/item/{{$item->id}}/comment" class="comment-form" method="post">
                         @csrf
                         <label class="form-item__ttl">商品へのコメント</label>
-                        <textarea class="form-item__input" name="content" value="{{ old('content') }}"></textarea>
+                        <textarea class="form-item__input" name="content">{{ old('content') }}</textarea>
                         <div class="form-item__error">
                             @error('content')
                                 {{ $message }}

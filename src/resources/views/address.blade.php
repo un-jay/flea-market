@@ -17,7 +17,6 @@
                 <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
-                @csrf
                 <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
             </form>
             <nav class="header-nav">
@@ -42,7 +41,7 @@
                 @csrf
                 <div class="form-item">
                     <label class="form-item__ttl" for="postal_code">郵便番号</label>
-                    <input type="text" class="form-item__input" name="postal_code" value="{{ $user->postal_code }}">
+                    <input type="text" class="form-item__input" name="postal_code" value="{{ old('postal_code', $user->postal_code) }}">
                     <div class="form-item__error">
                         @error('postal_code')
                             {{ $message }}
@@ -51,7 +50,7 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="address">住所</label>
-                    <input type="text" class="form-item__input" name="address" value="{{ $user->address }}">
+                    <input type="text" class="form-item__input" name="address" value="{{ old('address', $user->address) }}">
                     <div class="form-item__error">
                         @error('address')
                             {{ $message }}
@@ -60,7 +59,12 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="building">建物名</label>
-                    <input type="text" class="form-item__input" name="building" value="{{ $user->building }}">
+                    <input type="text" class="form-item__input" name="building" value="{{ old('building', $user->building) }}">
+                    <div class="form-item__error">
+                        @error('building')
+                            {{ $message }}
+                        @enderror
+                    </div>
                 </div>
                 <div class="form__btn">
                     <button class="form__btn-submit" type="submit">更新する</button>

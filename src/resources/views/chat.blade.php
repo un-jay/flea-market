@@ -18,7 +18,6 @@
                 <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
             </div>
             <form action="/search" class="search-form" method="get">
-                @csrf
                 <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
             </form>
             <nav class="header-nav">
@@ -102,6 +101,8 @@
                 </div>
             </div>
             <div class="main-container__chat">
+                {{-- 編集でエラーになった場合は、そのメッセージの編集欄を開いたままにする --}}
+                @php($editingMessageId = (int) old('message_id'))
                 @foreach ($chatMessages as $chatMessage)
                     <div class="comment-data-set @if($loop->last) last-data-set @endif">
                         @if ($chatMessage->sender_id == $chatter->id)
@@ -118,7 +119,7 @@
                                     @endempty
                                 </div>
                             </div>
-                            <div class="comment-data__content right" id="view-message-{{ $chatMessage->id }}">
+                            <div class="comment-data__content right" id="view-message-{{ $chatMessage->id }}" @if ($editingMessageId === $chatMessage->id) style="display: none;" @endif>
                                 @if ($chatMessage->image !== null)
                                     <div>
                                         <img src="{{ $chatMessage->imageUrl() }}">
@@ -126,7 +127,7 @@
                                 @endif
                                 <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
                             </div>
-                            <div class="comment-data__content right" id="edit-form-{{ $chatMessage->id }}" style="display: none;">
+                            <div class="comment-data__content right" id="edit-form-{{ $chatMessage->id }}" @if ($editingMessageId !== $chatMessage->id) style="display: none;" @endif>
                                 @if ($chatMessage->image !== null)
                                     <div>
                                         <img src="{{ $chatMessage->imageUrl() }}">
@@ -136,7 +137,12 @@
                                     @csrf
                                     <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
                                     <input type="hidden" name="message_id" value="{{ $chatMessage->id }}">
-                                    <textarea class="form__textarea" name="message">{{ $chatMessage->message }}</textarea>
+                                    @if ($editingMessageId === $chatMessage->id)
+                                        @error('message')
+                                            <div class="form-item__error">{{ $message }}</div>
+                                        @enderror
+                                    @endif
+                                    <textarea class="form__textarea" name="message">{{ $editingMessageId === $chatMessage->id ? old('message') : $chatMessage->message }}</textarea>
                                     <div class="form__btn">
                                         <button type="submit" class="form__btn-submit">保存</button>
                                         <button type="button" class="form__btn-cancel" onclick="cancelEdit({{ $chatMessage->id }})">キャンセル</button>
@@ -177,36 +183,35 @@
                         @endif
                     </div>
                 @endforeach
-                <form action="/chat/{{ $thisItem->id }}/create" class="create-form" method="post" enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
-                    <textarea id="chatInput" class="form-item__textarea" name="message" value="{{ old('message') }}"></textarea>
-                    <div class="form-item__img" id="preview">
-                        <label for="item_img" class="form-item__img-msg" id="btn_add-figure">
-                            画像を追加
-                            <input type="file" id="item_img" class="form-item__input" name="image">
-                        </label>
-                    </div>
-                    <div class="form__btn">
-                        <button class="form__btn-submit" type="submit">
-                            <img src="{{ asset('images/send_button.svg') }}" alt="">
-                        </button>
-                    </div>
-                </form>
-                <div class="form-item__error">
-                    @error('message')
-                        {{ $message }}
-                    @enderror
-                </div>
-                <div class="form-item__error">
+                <div class="create-area">
+                    {{-- エラーは入力欄の上に出す。編集中のエラーは該当メッセージの側に出す --}}
+                    @unless ($editingMessageId)
+                        @error('message')
+                            <div class="form-item__error">{{ $message }}</div>
+                        @enderror
+                    @endunless
                     @error('image')
-                        {{ $message }}
+                        <div class="form-item__error">{{ $message }}</div>
                     @enderror
-                </div>
-                <div class="form-item__error">
                     @error('score')
-                        {{ $message }}
+                        <div class="form-item__error">{{ $message }}</div>
                     @enderror
+                    <form action="/chat/{{ $thisItem->id }}/create" class="create-form" method="post" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
+                        <textarea id="chatInput" class="form-item__textarea" name="message" placeholder="取引メッセージを記入してください">{{ $editingMessageId ? '' : old('message') }}</textarea>
+                        <div class="form-item__img" id="preview">
+                            <label for="item_img" class="form-item__img-msg" id="btn_add-figure">
+                                画像を追加
+                                <input type="file" id="item_img" class="form-item__input" name="image">
+                            </label>
+                        </div>
+                        <div class="form__btn">
+                            <button class="form__btn-submit" type="submit">
+                                <img src="{{ asset('images/send_button.svg') }}" alt="">
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -276,6 +281,12 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
+            // 編集でエラーになったメッセージが見える位置まで移動する
+            const editingForm = document.getElementById('edit-form-{{ (int) old('message_id') }}');
+            if (editingForm) {
+                editingForm.scrollIntoView({ block: 'center' });
+            }
+
             /*========================================
             取引完了モーダル
             ========================================*/

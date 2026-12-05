@@ -18,6 +18,11 @@ class PurchaseController extends Controller
         $user = Auth::user();
         $item = Item::findOrFail($item_id);
 
+        // 自分の商品と売り切れの商品は購入画面を開けない
+        if ((int) $item->user_id === $user->id || $item->is_sold) {
+            return redirect('/item/' . $item->id);
+        }
+
         return view('purchase', compact('user', 'item'));
     }
 
@@ -33,6 +38,7 @@ class PurchaseController extends Controller
         // 確認してから購入処理を行うことで、同じ商品の購入レコードが重複作成されるのを防ぐ。
         DB::transaction(function () use ($user, $item_id, $data, $purchase_data) {
             $item = Item::where('id', $item_id)->lockForUpdate()->firstOrFail();
+            abort_if((int) $item->user_id === $user->id, 403);
 
             if ($item->is_sold) {
                 // 既に売却済み（＝直前のリクエストで購入処理済み）なら何もしない
