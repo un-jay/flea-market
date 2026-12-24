@@ -40,7 +40,7 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
 ## テスト
 - `src/tests/Feature/` に案件シートのテストケース一覧（全15項目）・機能要件FN001〜FN016
   （取引チャット・評価）に基づくFeatureテストと、不具合・セキュリティ修正の回帰テストを整備済み
-  （計127件）。
+  （計130件）。
 - 実行は `docker-compose exec -u www-data php php artisan test`。rootで実行すると
   `storage/` 配下（ログや変換済みビュー）がrootの持ち物になり、画面やテストが
   Permission deniedになる。
@@ -56,6 +56,8 @@ Laravel製フリマアプリ。プログラミングスクールの卒業課題�
   商品詳細のデザイン（Figma）は案件シートのリンクから確認できる。
 
 ## 注意
+- ダミー商品の写真は `src/public/images/items/`。出典と利用条件は `docs/image-credits.md`。写真を替えるときは、
+  再配布できる利用条件を確かめて一覧も更新する（スクール教材の画像は使わない）。
 - `docker/mysql/data` はローカルMySQLの実データなので `.gitignore` で除外済み。今後もコミットしないこと。
 - `.env` はコミットしない（`src/.gitignore` で除外済み）。秘匿情報はハードコーディングしない。
 - WSLから `docker compose` が使える（2026-12-06に確認）。テストはClaude側でも
