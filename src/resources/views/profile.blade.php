@@ -2,50 +2,23 @@
 <html lang="ja">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>フリマアプリ</title>
-    <link rel="stylesheet" href="{{ asset('css/sanitize.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/profile.css') }}">
-    <script src="{{ asset('js/image-fallback.js') }}"></script>
+    @include('partials.head', ['title' => 'プロフィール設定', 'css' => 'profile'])
 </head>
 
 <body>
-    <header>
-        <div class="header-inner">
-            <div class="header__ttl">
-                <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
-            </div>
-            <form action="/search" class="search-form" method="get">
-                <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
-            </form>
-            <nav class="header-nav">
-                <ul class="header-nav__list">
-                    <li class="header-nav__item">
-                        <form class="form" action="/logout" method="post">
-                            @csrf
-                            <button class="header-nav__btn">ログアウト</button>
-                        </form>
-                    </li>
-                    <li class="header-nav__item"><a href="/mypage?tab=sell">マイページ</a></li>
-                    <li class="header-nav__item reversible"><a href="/sell">出品</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    @include('partials.header', ['page' => 'mypage'])
 
-    <main>
-        <div class="container">
-            <div class="container__ttl">プロフィール設定</div>
-            <form class="upload-form" action="/mypage/profile/upload" method="post" enctype="multipart/form-data">
+    <main class="container">
+        <div class="panel form-panel">
+            <h1 class="form-panel__ttl">プロフィール設定</h1>
+            <form action="/mypage/profile/upload" method="post" enctype="multipart/form-data">
                 @csrf
-                <div class="form-item">
-                    <div class="form-item__left" id="preview"></div>
-                    <div class="form-item__right">
-                        <label for="profile_img" class="form-item__label">
+                <div class="form-item profile-img">
+                    <div class="profile-img__preview" id="preview"><span class="avatar" aria-hidden="true">{{ mb_substr($user->user_name, 0, 1) }}</span></div>
+                    <div>
+                        <label class="btn btn--line file-btn">
                             画像を選択する
-                            <input type="file" id="profile_img" class="form-item__input" name="profile_image">
+                            <input type="file" id="profile_img" class="visually-hidden" name="profile_image">
                         </label>
                         <div class="form-item__error">
                             @error('profile_image')
@@ -56,7 +29,7 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="user_name">ユーザ名</label>
-                    <input type="text" class="form-item__input" name="user_name" value="{{ old('user_name', $user->user_name) }}">
+                    <input type="text" class="form-item__input" id="user_name" name="user_name" value="{{ old('user_name', $user->user_name) }}">
                     <div class="form-item__error">
                         @error('user_name')
                             {{ $message }}
@@ -65,7 +38,7 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="postal_code">郵便番号</label>
-                    <input type="text" class="form-item__input" name="postal_code" value="{{ old('postal_code', $user->postal_code) }}">
+                    <input type="text" class="form-item__input" id="postal_code" name="postal_code" value="{{ old('postal_code', $user->postal_code) }}">
                     <div class="form-item__error">
                         @error('postal_code')
                             {{ $message }}
@@ -74,7 +47,7 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="address">住所</label>
-                    <input type="text" class="form-item__input" name="address" value="{{ old('address', $user->address) }}">
+                    <input type="text" class="form-item__input" id="address" name="address" value="{{ old('address', $user->address) }}">
                     <div class="form-item__error">
                         @error('address')
                             {{ $message }}
@@ -83,16 +56,14 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="building">建物名</label>
-                    <input type="text" class="form-item__input" name="building" value="{{ old('building', $user->building) }}">
+                    <input type="text" class="form-item__input" id="building" name="building" value="{{ old('building', $user->building) }}">
                     <div class="form-item__error">
                         @error('building')
                             {{ $message }}
                         @enderror
                     </div>
                 </div>
-                <div class="form__btn">
-                    <button class="form__btn-submit" type="submit">更新する</button>
-                </div>
+                <button class="btn form__btn-submit" type="submit">更新する</button>
             </form>
         </div>
     </main>

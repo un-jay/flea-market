@@ -2,111 +2,75 @@
 <html lang="ja">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>フリマアプリ</title>
-    <link rel="stylesheet" href="{{ asset('css/sanitize.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/sell.css') }}">
+    @include('partials.head', ['title' => '商品の出品', 'css' => 'sell'])
 </head>
 
 <body>
-    <header>
-        <div class="header-inner">
-            <div class="header__ttl">
-                <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
-            </div>
-            <form action="/search" class="search-form" method="get">
-                <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
-            </form>
-            <nav class="header-nav">
-                <ul class="header-nav__list">
-                    <li class="header-nav__item">
-                        <form class="form" action="/logout" method="post">
-                            @csrf
-                            <button class="header-nav__btn">ログアウト</button>
-                        </form>
-                    </li>
-                    <li class="header-nav__item"><a href="/mypage?tab=sell">マイページ</a></li>
-                    <li class="header-nav__item reversible"><a href="/sell">出品</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    @include('partials.header', ['page' => 'sell'])
 
-    <main>
-        <div class="container">
-            <div class="container__ttl">商品の出品</div>
-            <form id="sell-form" class="create-form" action="/sell/create" method="post" enctype="multipart/form-data">
-                @csrf
-                <div class="form-item">
-                    <label class="form-item__ttl" for="item_img">商品画像</label>
-                    <div class="form-item__img" id="preview">
-                        <label for="item_img" class="form-item__img-msg">
-                            画像を選択する
-                            <input type="file" id="item_img" class="form-item__input" name="item_image">
-                        </label>
-                    </div>
-                    <div class="form-item__error">
-                        @error('item_image')
-                            {{ $message }}
-                        @enderror
-                    </div>
+    <main class="container">
+        <h1 class="page-ttl">商品の出品</h1>
+        <form id="sell-form" class="sell-form" action="/sell/create" method="post" enctype="multipart/form-data">
+            @csrf
+            <div class="panel sell-form__img">
+                <h2>商品画像</h2>
+                <div class="img-drop" id="preview">
+                    <label class="btn btn--line file-btn">
+                        画像を選択する
+                        <input type="file" id="item_img" class="visually-hidden" name="item_image">
+                    </label>
                 </div>
-                <div class="form__sub-ttl">
-                    商品の詳細
+                <div class="form-item__error">
+                    @error('item_image')
+                        {{ $message }}
+                    @enderror
                 </div>
-                <div class="form-item">
-                    <label class="form-item__ttl" for="category">カテゴリー</label>
-                    <div class="form-item__checkbox">
+            </div>
+            <div class="panel sell-form__fields">
+                <h2>商品の詳細</h2>
+                <fieldset class="form-item">
+                    <legend class="form-item__ttl">カテゴリー</legend>
+                    <div class="choices">
                         @foreach ($categories as $category)
-                            <input type="checkbox" name="categories[]" id="{{ 'checkbox' . $category->id }}" value="{{ $category->id }}" @checked(in_array($category->id, (array) old('categories', [])))><label for="{{ 'checkbox' . $category->id }}">{{ $category->category_name }}</label>
+                            <label class="choice"><input type="checkbox" name="categories[]" value="{{ $category->id }}" @checked(in_array($category->id, (array) old('categories', [])))><span>{{ $category->category_name }}</span></label>
                         @endforeach
                     </div>
                     <div class="form-item__error">
                         {{ $errors->first('categories') ?: $errors->first('categories.*') }}
                     </div>
-                </div>
-                <div class="form-item">
-                    <label class="form-item__ttl" for="brand_name">ブランド名（任意）</label>
-                    <div class="form-item__select">
-                        <lael class="form-item__select-msg">選択肢を選んでください</lael>
-                        <div class="form-item__options">
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="">指定しない</label>
-                            @foreach (['PASOMIRU', 'HOHOBENI', 'DATAKURA', 'みほん農園', 'TOKINOWA', 'MIYABINE', 'NUKUMO', 'TOKOTEKU', 'IKARIDO', 'KORIMAME'] as $brand)
-                                <label class="form-item__option"><input type="radio" class="form-item__option-input" name="brand_name" value="{{ $brand }}" @checked(old('brand_name') === $brand)>{{ $brand }}</label>
-                            @endforeach
-                        </div>
+                </fieldset>
+                <fieldset class="form-item">
+                    <legend class="form-item__ttl">ブランド名（任意）</legend>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="brand_name" value=""><span>指定しない</span></label>
+                        @foreach (['PASOMIRU', 'HOHOBENI', 'DATAKURA', 'みほん農園', 'TOKINOWA', 'MIYABINE', 'NUKUMO', 'TOKOTEKU', 'IKARIDO', 'KORIMAME'] as $brand)
+                            <label class="choice"><input type="radio" name="brand_name" value="{{ $brand }}" @checked(old('brand_name') === $brand)><span>{{ $brand }}</span></label>
+                        @endforeach
                     </div>
                     <div class="form-item__error">
                         @error('brand_name')
                             {{ $message }}
                         @enderror
                     </div>
-                </div>
-                <div class="form-item">
-                    <label class="form-item__ttl" for="status">商品の状態</label>
-                    <div class="form-item__select">
-                        <lael class="form-item__select-msg">選択肢を選んでください</lael>
-                        <div class="form-item__options">
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="1" @checked((string) old('status') === '1')>良好</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="2" @checked((string) old('status') === '2')>目立った傷や汚れなし</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="3" @checked((string) old('status') === '3')>やや傷や汚れあり</label>
-                            <label class="form-item__option"><input type="radio" class="form-item__option-input" name="status" value="4" @checked((string) old('status') === '4')>状態が悪い</label>
-                        </div>
+                </fieldset>
+                <fieldset class="form-item">
+                    <legend class="form-item__ttl">商品の状態</legend>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="status" value="1" @checked((string) old('status') === '1')><span>良好</span></label>
+                        <label class="choice"><input type="radio" name="status" value="2" @checked((string) old('status') === '2')><span>目立った傷や汚れなし</span></label>
+                        <label class="choice"><input type="radio" name="status" value="3" @checked((string) old('status') === '3')><span>やや傷や汚れあり</span></label>
+                        <label class="choice"><input type="radio" name="status" value="4" @checked((string) old('status') === '4')><span>状態が悪い</span></label>
                     </div>
                     <div class="form-item__error">
                         @error('status')
                             {{ $message }}
                         @enderror
                     </div>
-                </div>
-                <div class="form__sub-ttl">
-                    商品名と説明
-                </div>
+                </fieldset>
+                <h2>商品名と説明</h2>
                 <div class="form-item">
                     <label class="form-item__ttl" for="item_name">商品名</label>
-                    <input type="text" class="form-item__input" name="item_name" value="{{ old('item_name') }}">
+                    <input type="text" class="form-item__input" id="item_name" name="item_name" value="{{ old('item_name') }}">
                     <div class="form-item__error">
                         @error('item_name')
                             {{ $message }}
@@ -115,17 +79,17 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="description">商品説明</label>
-                    <textarea class="form-item__input" name="description">{{ old('description') }}</textarea>
+                    <textarea class="form-item__input" id="description" name="description" rows="5">{{ old('description') }}</textarea>
                     <div class="form-item__error">
                         @error('description')
                             {{ $message }}
                         @enderror
                     </div>
                 </div>
-                <div class="form-item yen-mark__parent">
+                <div class="form-item">
                     <label class="form-item__ttl" for="price">販売価格</label>
-                    <div class="yen-mark">
-                        <input type="text" class="form-item__input" name="price" value="{{ old('price') }}">
+                    <div class="price-input">
+                        <input type="text" inputmode="numeric" class="form-item__input" id="price" name="price" value="{{ old('price') }}"><span>円</span>
                     </div>
                     <div class="form-item__error">
                         @error('price')
@@ -133,11 +97,9 @@
                         @enderror
                     </div>
                 </div>
-                <div class="form__btn">
-                    <button class="form__btn-submit" type="submit">出品する</button>
-                </div>
-            </form>
-        </div>
+                <button class="btn form__btn-submit" type="submit">出品する</button>
+            </div>
+        </form>
     </main>
 
     <script>
@@ -179,43 +141,6 @@
             // いざファイルを読み込む
             reader.readAsDataURL(file);
         }
-
-        /*========================================
-        セレクトボックスの開閉動作
-        ========================================*/
-        const selects = document.querySelectorAll('.form-item__select');
-        // 各セレクトボックスごとの処理
-        selects.forEach(select => {
-            const dropdown = select.querySelector('.form-item__options');
-            const options = dropdown.querySelectorAll('.form-item__option');
-            // 入力エラーで戻ってきた場合は、選択していた値を表示する
-            const checked = dropdown.querySelector('input:checked');
-            if (checked) {
-                select.querySelector('.form-item__select-msg').textContent = checked.parentElement.textContent;
-            }
-            // セレクトボックスをクリックすると開く
-            select.addEventListener('click', () => {
-                select.classList.add('open');
-            });
-            // 各オプションごとの処理
-            options.forEach(option => {
-                const input = option.querySelector('.form-item__option-input');
-                // オプション選択時の処理
-                option.addEventListener('click', (e) => {
-                    const displayMessage = select.querySelector('.form-item__select-msg');
-                    e.stopPropagation(); // クリックイベントが親要素に伝播しないようにする
-                    displayMessage.textContent = option.textContent; // 選択された値を表示
-                    console.log(`選択された値: ${input.value}`); // 選択された値を取得
-                    select.classList.remove('open'); // ドロップダウンを閉じる
-                });
-            });
-            // ページ外クリックでドロップダウンを閉じる
-            document.addEventListener('click', (e) => {
-                if (!select.contains(e.target)) {
-                    select.classList.remove('open');
-                }
-            });
-        });
 
         /*========================================
         出品フォームの二重送信防止（仕様書には無い対応）

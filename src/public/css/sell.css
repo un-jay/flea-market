@@ -1,287 +1,118 @@
-/* ヘッダー */
-.header-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+/* 商品の出品 */
+.sell-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: start;
+    gap: 20px;
 }
 
-.search-form {
-    width: 30%;
+.sell-form__img {
+    position: sticky;
+    top: 20px;
 }
 
-.search-form__input {
-    width: 100%;
-    padding: 8px;
-    padding-left: 20px;
-    border-radius: 5px;
+.img-drop {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 16px;
+    aspect-ratio: 1;
+    padding: 14px;
+    border: 3px dashed var(--field);
+    border-radius: 24px;
+    background: #f4f8f6;
+    overflow: hidden;
 }
 
-.header-nav__list {
-    display: flex;
-    align-items: center;
-    margin: inherit;
-}
-
-.header-nav__item:first-of-type {
-    margin-right: 10px;
-}
-
-.header-nav__item:nth-of-type(2) {
-    margin-right: 15px;
-}
-
-.header-nav__item a {
-    color: white;
-}
-
-.header-nav__btn {
-    font-size: 16px;
-    background-color: black;
-    color: white;
-    border: none;
+/* 選んだ画像(JSで足す) */
+.img-drop > img {
+    order: -1;
+    min-height: 0;
+    max-height: calc(100% - 76px);
+    border-radius: 16px;
+    object-fit: contain;
     cursor: pointer;
 }
 
-.reversible {
-    width: 70px;
-    background-color: white;
-    text-align: center;
-    padding: 5px;
-    border-radius: 5px;
+.sell-form__fields h2:not(:first-child) {
+    margin-top: 34px;
+    padding-top: 24px;
+    border-top: 2px dotted var(--line);
 }
 
-.reversible a {
-    display: block;
-    color: black;
-}
-
-
-.container {
-    width: 500px;
-    margin: 50px auto;
-}
-
-.container__ttl {
-    font-size: 24px;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-/* 出品フォーム */
-.form-item {
-    width: 100%;
-    margin-bottom: 20px;
-}
-
-.form-item__ttl {
-    display: block;
-    font-weight: bold;
-}
-
-.form__sub-ttl {
-    font-size: 20px;
-    font-weight: bold;
-    color: #5f5f5f;
-    border-bottom: 1px solid #5f5f5f;
-    margin-top: 30px;
-    margin-bottom: 20px;
-}
-
-.form-item__input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #5f5f5f;
-    margin-bottom: 5px;
-}
-
-/* 画像選択 */
-.form-item__img {
-    position: relative;
-    width: 100%;
-    height: 150px;
-    border: 1px dashed black;
-    border-radius: 5px;
-    text-align: center;
-}
-
-#preview img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: auto;
-    height: 150px;
-    z-index: 1;
-}
-
-.form-item__img-msg {
-    display: inline-block;
-    cursor: pointer;
-    margin: 10% 35%;
-    padding: 5px 15px;
-    color: #ff5555;
-    background: white;
-    border: 1px solid #ff5555;
-    border-radius: 5px;
-    transition: 0.2s;
-}
-
-.form-item__img-msg:hover {
-    box-shadow: 0 8px 10px -2px rgba(0, 0, 0, 0.2);
-}
-
-.form-item__img-msg input {
-    display: none;
-}
-
-/* チェックボックス（カテゴリー） */
-.form-item__checkbox {
-    margin-top: 10px;
+.choices {
     display: flex;
     flex-wrap: wrap;
+    gap: 8px;
+}
+
+.choice {
+    position: relative;
+    cursor: pointer;
+}
+
+.choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.choice span {
+    display: flex;
     align-items: center;
+    min-height: 44px;
+    padding: 4px 18px;
+    border-radius: 22px;
+    background: var(--ground);
+    font-weight: 700;
 }
 
-.form-item__checkbox input[type="checkbox"] {
-    display: none;
+.choice:hover span {
+    background: #d5e5de;
 }
 
-.form-item__checkbox input[type="checkbox"]+label {
-    padding: 2px 12px;
-    margin: 15px 5px 15px 5px;
-    font-size: 12px;
-    color: #ff5555;
-    border: 1px solid #ff5555;
-    border-radius: 15px;
+.choice input:checked + span {
+    background: var(--green);
+    color: #fff;
 }
 
-.form-item__checkbox input[type="checkbox"]:checked+label {
-    color: white;
-    background-color: #ff5555;
+.choice input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
 }
 
-/* セレクトボックス（ブランド名、商品の状態） */
-.form-item__select {
-    position: relative;
-    width: 100%;
-    padding: 10px;
-    border: 1px solid black;
-    font-size: 14px;
-    cursor: pointer;
+.price-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 300px;
+    font-weight: 700;
 }
 
-.form-item__select::after {
-    pointer-events: none;/*矢印部分をクリックを可能にする*/
-    position: absolute;
-    color: #5F5F5F;
-    top: 50%;
-    right: 10px;
-    transform: translateY(-50%);/*▼を上に移動*/
-    content: "▼";
+.price-input .form-item__input {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: right;
 }
 
-.form-item__options {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    display: none;
-    z-index: 1;
+.sell-form .form__btn-submit {
+    margin-top: 10px;
 }
 
-.form-item__option {
-    position: relative;
-    display: block;
-    padding: 8px;
-    padding-left: 26px;
-    color: #eaeaea;
-    background-color: #636769;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.form-item__option-input {
-    display: none;
-}
-
-.form-item__option:hover {
-    background-color: #5599eb;
-}
-
-.form-item__option:hover::before {
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    content: "✔ ";
-    font-size: 14px;
-    color: white;
-}
-
-.form-item__select.open .form-item__options {
-    display: block;
-}
-
-/* 商品説明 */
-textarea {
-    resize: none;
-    height: 100px;
-}
-
-/* 販売価格 */
-.yen-mark__parent {
-    position: relative;
-}
-
-.yen-mark::before {
-    position: absolute;
-    content: "￥";
-    font-weight: bold;
-    top: 30px;
-    left: 10px;
-}
-
-.yen-mark .form-item__input {
-    padding-left: 30px;
-}
-
-/* フォーム送信ボタン */
-.form__btn {
-    width: 100%;
-    margin-top: 50px;
-    margin-bottom: 20px;
-    cursor: pointer;
-}
-
-.form__btn-submit {
-    width: 100%;
-    padding: 10px;
-    background-color: #ff5555;
-    color: white;
-    font-weight: bold;
-    border: none;
-}
-
-.form__btn-submit:disabled {
-    background-color: #cccccc;
-    cursor: not-allowed;
-}
-
-/* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
 @media (max-width: 767px) {
-    .container {
-        width: auto;
-        margin: 30px 16px;
+    .sell-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
     }
 
-    .form-item__img {
-        text-align: center;
+    .sell-form__img {
+        position: static;
     }
 
-    .form-item__img-msg {
-        margin: 55px 0 0;
+    .img-drop {
+        aspect-ratio: 4 / 3;
     }
 }

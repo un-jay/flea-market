@@ -1,309 +1,205 @@
-/* ヘッダー */
-.header-inner {
+/* 購入手続き */
+.purchase {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.purchase__main {
+    display: grid;
+    gap: 16px;
+}
+
+.purchase .panel {
+    padding: 28px 32px;
+}
+
+.purchase__item {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 24px;
 }
 
-.search-form {
-    width: 30%;
+.purchase .purchase__item {
+    padding: 14px;
 }
 
-.search-form__input {
-    width: 100%;
-    padding: 8px;
-    padding-left: 20px;
-    border-radius: 5px;
+.purchase__item img {
+    flex: none;
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 22px;
 }
 
-.header-nav__list {
+.purchase__name {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.payments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.payment {
     display: flex;
     align-items: center;
-    margin: inherit;
-}
-
-.header-nav__item:first-of-type {
-    margin-right: 10px;
-}
-
-.header-nav__item:nth-of-type(2) {
-    margin-right: 15px;
-}
-
-.header-nav__item a {
-    color: white;
-}
-
-.header-nav__btn {
-    font-size: 16px;
-    background-color: black;
-    color: white;
-    border: none;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 20px;
+    border: 2px solid var(--field);
+    border-radius: 22px;
+    font-weight: 700;
     cursor: pointer;
 }
 
-.reversible {
-    width: 70px;
-    background-color: white;
-    text-align: center;
-    padding: 5px;
-    border-radius: 5px;
+.payment input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--green);
 }
 
-.reversible a {
-    display: block;
-    color: black;
+.payment:has(:checked) {
+    border-color: var(--green);
+    background: var(--ground);
+    box-shadow: inset 0 0 0 1px var(--green);
 }
 
-.container {
-    margin: 30px;
+.payment:has(:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
 }
 
-.container form {
-    width: 100%;
-    display: flex;
+.payment input:focus-visible {
+    outline: 0;
 }
 
-/* 左側のコンテナ */
-.left-container {
-    width: 55%;
-    margin-right: 5%;
+.payment.is-disabled {
+    border-style: dashed;
+    color: var(--ink-soft);
+    cursor: not-allowed;
 }
 
-.under-bar-section {
-    padding-bottom: 30px;
-    border-bottom: 1px solid black;
-}
-
-.under-bar-section:first-of-type {
-    display: flex;
-}
-
-.under-bar-section:not(:first-of-type) {
-    margin-top: 20px;
-    padding-left: 20px;
-}
-
-.left-container .item-img {
-    margin-right: 20px;
-}
-
-/* 商品情報 */
-.left-container .item-img img {
-    width: 200px;
-    height: auto;
-}
-
-.left-container .item-name {
-    margin-bottom: 10px;
-    font-size: 24px;
-    font-weight: bold;
-}
-
-.left-container .price {
-    font-size: 24px;
-}
-
-.form-item__ttl {
-    font-size: 18px;
-    font-weight: bold;
-}
-
-/* セレクトボックス（ブランド名、商品の状態） */
-.form-item__select {
-    position: relative;
-    width: 300px;
+.purchase__note {
     margin-top: 10px;
-    margin-left: 20px;
-    padding: 10px;
-    border: 1px solid black;
+    color: var(--ink-soft);
     font-size: 14px;
-    cursor: pointer;
 }
 
-.form-item__select::after {
-    pointer-events: none;/*矢印部分をクリックを可能にする*/
-    position: absolute;
-    color: #5F5F5F;
-    top: 50%;
-    right: 10px;
-    transform: translateY(-50%);/*▼を上に移動*/
-    content: "▼";
-}
-
-.form-item__options {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    display: none;
-    z-index: 1;
-}
-
-.form-item__option {
-    position: relative;
-    display: block;
-    padding: 8px;
-    padding-left: 26px;
-    color: #eaeaea;
-    background-color: #636769;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.form-item__option-input {
-    display: none;
-}
-
-.form-item__option:hover {
-    background-color: #5599eb;
-}
-
-.form-item__option:hover::before {
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    content: "✔ ";
-    font-size: 14px;
-    color: white;
-}
-
-.form-item__select.open .form-item__options {
-    display: block;
-}
-
-/* 配送先 */
-.form-item__header {
+.purchase__head {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    align-items: baseline;
 }
 
-.form-item__header a {
-    color: #0073cc;
-    text-decoration: none;
-    padding-right: 20px;
+.purchase__head a {
+    padding: 4px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 5px;
 }
 
-.form-item__address {
-    padding-left: 20px;
+.purchase__summary {
+    position: sticky;
+    top: 20px;
 }
 
-/* 右側のコンテナ */
-.right-container {
-    width: 40%;
+.purchase__summary dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 22px;
 }
 
-table {
-    width: 100%;
+.purchase__summary dt {
+    color: var(--ink-soft);
 }
 
-tr {
-    border-top: 1px solid #000;
-    border-bottom: 1px solid #000;
-}
-
-tr td {
-    padding: 20px 10px;
-}
-
-tr td:first-child{
-    width: 40%;
-    font-size: 16px;
+.purchase__summary dd {
+    font-weight: 700;
     text-align: right;
-    border-left: 1px solid #000;
 }
 
-tr td:last-child{
-    width: 60%;
-    font-size: 20px;
-    text-align: center;
-    border-right: 1px solid #000;
+.purchase__summary .price__num {
+    font-size: 54px;
 }
 
-/* フォーム送信ボタン */
-.form__btn {
-    width: 100%;
-    margin-top: 50px;
-    margin-bottom: 20px;
-    cursor: pointer;
+.purchase__summary .price__yen {
+    font-size: 26px;
 }
 
-.form__btn-submit {
-    width: 100%;
-    padding: 10px;
-    background-color: #ff5555;
-    color: white;
-    font-weight: bold;
-    border: none;
-}
-
-.form__btn-submit:disabled {
-    background-color: #cccccc;
-    cursor: not-allowed;
-}
-
-.form-item__error {
-    padding-left: 20px;
-}
-
-
-/* 使えない支払い方法と、その理由 */
-.form-item__option.is-disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.form-item__note {
-    margin-left: 20px;
-    font-size: 13px;
-    color: #5f5f5f;
-}
-
-/* 決済に関するデモの注意書き */
 .demo-notice {
     margin-top: 20px;
-    padding: 10px 15px;
-    border: 1px solid #cccccc;
-    border-radius: 5px;
-    font-size: 13px;
-    color: #5f5f5f;
+    padding: 16px 20px;
+    border-radius: 20px;
+    background: var(--ground);
+    font-size: 14px;
 }
 
-/* スマートフォン向け(タブレット768px以上とPCの表示は変えない) */
+.demo-notice p + p {
+    margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+    .purchase__item img {
+        width: 116px;
+        height: 116px;
+    }
+
+    .payments {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase .panel {
+        padding: 24px;
+    }
+
+    .purchase__summary .price__num {
+        font-size: 42px;
+    }
+
+    .purchase__summary dl {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .purchase__summary dd {
+        margin-bottom: 8px;
+        text-align: left;
+    }
+}
+
 @media (max-width: 767px) {
-    .container {
-        margin: 20px 16px;
+    .purchase {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
     }
 
-    .container form {
-        display: block;
+    .purchase__main {
+        gap: 10px;
     }
 
-    .left-container,
-    .right-container {
-        width: 100%;
-        margin-right: 0;
+    .purchase .panel {
+        padding: 20px;
     }
 
-    .left-container .item-img {
-        margin-right: 12px;
+    .purchase .purchase__item {
+        gap: 16px;
+        padding: 9px;
     }
 
-    .left-container .item-img img {
-        width: 110px;
+    .purchase__name {
+        font-size: 18px;
     }
 
-    .form-item__select {
-        width: 100%;
-        margin-left: 0;
-    }
-
-    .right-container {
-        margin-top: 20px;
+    .purchase__summary {
+        position: static;
     }
 }
