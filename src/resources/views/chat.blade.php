@@ -2,217 +2,145 @@
 <html lang="ja">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>フリマアプリ</title>
-    <link rel="stylesheet" href="{{ asset('css/sanitize.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/chat.css') }}">
-    <script src="{{ asset('js/image-fallback.js') }}"></script>
+    @include('partials.head', ['title' => '取引チャット', 'css' => 'chat'])
 </head>
 
 <body>
-    <header>
-        <div class="header-inner">
-            <div class="header__ttl">
-                <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
-            </div>
-            <form action="/search" class="search-form" method="get">
-                <input type="search" class="search-form__input" name="keyword" placeholder="なにをお探しですか？">
-            </form>
-            <nav class="header-nav">
-                <ul class="header-nav__list">
-                    <li class="header-nav__item">
-                        <form class="form" action="/logout" method="post">
-                            @csrf
-                            <button class="header-nav__btn">ログアウト</button>
-                        </form>
-                    </li>
-                    <li class="header-nav__item"><a href="/mypage?tab=sell">マイページ</a></li>
-                    <li class="header-nav__item reversible"><a href="/sell">出品</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    @include('partials.header', ['page' => 'chat'])
 
-    <main>
-        <div class="side-container">
-            <div class="side-container__title">その他の取引</div>
+    <main class="container chat">
+        <nav class="chat__side" aria-labelledby="chat-side-ttl">
+            <p class="chat__side-ttl" id="chat-side-ttl">その他の取引</p>
             @foreach ($items as $item)
-                <div class="side-container__chat-nav">
-                    <a href="/chat/{{$item->id}}?chat_id={{$item->chat_id}}">
-                        {{ $item->item_name }}
-                        @if ($items->where('id', $item->id)->count() > 1)
-                            ({{ $buyerNames[$item->chat_buyer_id] ?? '' }})
-                        @endif
-                    </a>
-                </div>
-            @endforeach
-        </div>
-        <div class="main-container">
-            <div class="main-container__header">
-                <div class="main-container__header-title">
-                    <div class="main-container__header-title--img">
-                        @isset($partner->profile_image)
-                            <img src="{{ asset($partner->profile_image) }}">
-                        @endisset
-                        @empty($partner->profile_image)
-                            <div class="profile-img__unset"></div>
-                        @endempty
-                    </div>
-                    <div class="main-container__header-title--name">
-                        <div class="profile-name">「{{ $partner->user_name }}」さんとの取引画面</div>
-                    </div>
-                </div>
-                <div class="main-container__header-nav">
-                    @if ($isBuyer || $thisChat->is_completed)
-                        <button class="main-container__header-nav--btn" id="complete-button">取引完了する</button>
-                        <div class="main-container__complete-modal" id="complete-modal">
-                            <div class="main-container__complete-modal--content" id="modal-content">
-                                <div class="main-container__complete-modal--content-title">
-                                    取引が完了しました。
-                                </div>
-                                <form id="rating-form" action="/chat/{{$thisItem->id}}/complete" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
-                                    <div id="star-rating" class="star-rating">
-                                        <div class="star-rating__title">今回の取引はどうでしたか？</div>
-                                        @foreach (range(1, 5) as $i)
-                                            <img src="{{ asset('images/star_sharp_gray.svg') }}" class="star" data-value="{{ $i }}">
-                                        @endforeach
-                                    </div>
-                                    <input type="hidden" name="score" id="rating" value="0">
-                                    <div class="form__btn">
-                                        <button class="form__btn-submit" type="submit">送信する</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
+                <a href="/chat/{{$item->id}}?chat_id={{$item->chat_id}}" @class(['is-current' => (int) $item->chat_id === $thisChat->id])>
+                    {{ $item->item_name }}
+                    @if ($items->where('id', $item->id)->count() > 1)
+                        （{{ $buyerNames[$item->chat_buyer_id] ?? '' }}）
                     @endif
-                </div>
+                </a>
+            @endforeach
+        </nav>
+        <div class="panel chat__main">
+            <div class="chat__header">
+                @include('partials.avatar', ['image' => $partner->profile_image, 'name' => $partner->user_name])
+                <h1 class="chat__ttl">「{{ $partner->user_name }}」さんとの取引画面</h1>
+                @if ($isBuyer || $thisChat->is_completed)
+                    <button type="button" class="btn chat__complete" id="complete-button">取引完了する</button>
+                    <div class="modal" id="complete-modal" role="dialog" aria-modal="true" aria-labelledby="modal-ttl">
+                        <div class="modal__content" id="modal-content">
+                            <p class="modal__ttl" id="modal-ttl">取引が完了しました。</p>
+                            <form id="rating-form" action="/chat/{{$thisItem->id}}/complete" method="POST">
+                                @csrf
+                                <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
+                                <div class="star-rating" role="group" aria-labelledby="rating-ttl">
+                                    <p class="star-rating__ttl" id="rating-ttl">今回の取引はどうでしたか？</p>
+                                    @foreach (range(1, 5) as $i)
+                                        <button type="button" class="star" aria-label="{{ $i }}点" aria-pressed="false"><img src="{{ asset('images/star_sharp_gray.svg') }}" alt=""></button>
+                                    @endforeach
+                                </div>
+                                <input type="hidden" name="score" id="rating" value="0">
+                                <button class="btn form__btn-submit" type="submit">送信する</button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
             </div>
-            <div class="main-container__item-data">
-                <div class="item-img">
-                    <img src="{{ asset($thisItem->item_image) }}" alt="">
-                </div>
-                <div class="item-text-data">
-                    <div class="item-name">{{ $thisItem->item_name }}</div>
-                    <div class="price">￥<span>{{ number_format($thisItem->price) }}</span>（税込）</div>
-                </div>
+            <div class="chat__item">
+                <img src="{{ asset($thisItem->item_image) }}" alt="">
+                <span>
+                    <span class="chat__item-name">{{ $thisItem->item_name }}</span>
+                    <span class="price"><span class="price__num">{{ number_format($thisItem->price) }}</span><span class="price__yen">円</span><span class="price__tax">税込</span></span>
+                </span>
             </div>
-            <div class="main-container__chat">
+            <div class="chat__messages">
                 {{-- 編集でエラーになった場合は、そのメッセージの編集欄を開いたままにする --}}
                 @php($editingMessageId = (int) old('message_id'))
                 @foreach ($chatMessages as $chatMessage)
-                    <div class="comment-data-set @if($loop->last) last-data-set @endif">
-                        @if ($chatMessage->sender_id == $chatter->id)
-                            <div class="comment-data__profile right">
-                                <div class="comment-data__profile-name">
-                                    {{ $chatter->user_name }}
-                                </div>
-                                <div class="comment-data__profile-img">
-                                    @isset($chatter->profile_image)
-                                        <img src="{{ asset($chatter->profile_image) }}">
-                                    @endisset
-                                    @empty($chatter->profile_image)
-                                        <div class="profile-img__unset"></div>
-                                    @endempty
-                                </div>
-                            </div>
-                            <div class="comment-data__content right" id="view-message-{{ $chatMessage->id }}" @if ($editingMessageId === $chatMessage->id) style="display: none;" @endif>
-                                @if ($chatMessage->image !== null)
-                                    <div>
-                                        <img src="{{ $chatMessage->imageUrl() }}">
-                                    </div>
-                                @endif
-                                <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
-                            </div>
-                            <div class="comment-data__content right" id="edit-form-{{ $chatMessage->id }}" @if ($editingMessageId !== $chatMessage->id) style="display: none;" @endif>
-                                @if ($chatMessage->image !== null)
-                                    <div>
-                                        <img src="{{ $chatMessage->imageUrl() }}">
-                                    </div>
-                                @endif
-                                <form action="/chat/{{ $thisItem->id }}/update" class="update-form" method="post">
-                                    @csrf
-                                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
-                                    <input type="hidden" name="message_id" value="{{ $chatMessage->id }}">
-                                    @if ($editingMessageId === $chatMessage->id)
-                                        @error('message')
-                                            <div class="form-item__error">{{ $message }}</div>
-                                        @enderror
+                    @if ($chatMessage->sender_id == $chatter->id)
+                        <div class="message is-mine">
+                            @include('partials.avatar', ['image' => $chatter->profile_image, 'name' => $chatter->user_name])
+                            <div class="message__body">
+                                <p class="message__name">{{ $chatter->user_name }}</p>
+                                <div class="message__text" id="view-message-{{ $chatMessage->id }}" @if ($editingMessageId === $chatMessage->id) style="display: none;" @endif>
+                                    @if ($chatMessage->image !== null)
+                                        <img src="{{ $chatMessage->imageUrl() }}" alt="添付画像">
                                     @endif
-                                    <textarea class="form__textarea" name="message">{{ $editingMessageId === $chatMessage->id ? old('message') : $chatMessage->message }}</textarea>
-                                    <div class="form__btn">
-                                        <button type="submit" class="form__btn-submit">保存</button>
-                                        <button type="button" class="form__btn-cancel" onclick="cancelEdit({{ $chatMessage->id }})">キャンセル</button>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="comment-data__control right">
-                                <button type="button" onclick="showEditForm({{ $chatMessage->id }})" class="form__btn-submit">編集</button>
-                                <form action="/chat/{{ $thisItem->id }}/delete" class="delete-form" method="post">
-                                    @csrf
-                                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
-                                    <div class="form__btn">
+                                    <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
+                                </div>
+                                <div class="message__text" id="edit-form-{{ $chatMessage->id }}" @if ($editingMessageId !== $chatMessage->id) style="display: none;" @endif>
+                                    @if ($chatMessage->image !== null)
+                                        <img src="{{ $chatMessage->imageUrl() }}" alt="添付画像">
+                                    @endif
+                                    <form action="/chat/{{ $thisItem->id }}/update" method="post">
+                                        @csrf
+                                        <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
                                         <input type="hidden" name="message_id" value="{{ $chatMessage->id }}">
-                                        <button class="form__btn-submit" type="submit">削除</button>
-                                    </div>
-                                </form>
-                            </div>
-                        @else
-                            <div class="comment-data__profile">
-                                <div class="comment-data__profile-img">
-                                    @isset($partner->profile_image)
-                                        <img src="{{ asset($partner->profile_image) }}">
-                                    @endisset
-                                    @empty($partner->profile_image)
-                                        <div class="profile-img__unset"></div>
-                                    @endempty
+                                        @if ($editingMessageId === $chatMessage->id)
+                                            @error('message')
+                                                <div class="form-item__error">{{ $message }}</div>
+                                            @enderror
+                                        @endif
+                                        <textarea class="form__textarea" name="message" rows="4" aria-label="メッセージを編集">{{ $editingMessageId === $chatMessage->id ? old('message') : $chatMessage->message }}</textarea>
+                                        <div class="message__edit-btns">
+                                            <button type="submit" class="text-btn">保存</button>
+                                            <button type="button" class="text-btn" onclick="cancelEdit({{ $chatMessage->id }})">キャンセル</button>
+                                        </div>
+                                    </form>
                                 </div>
-                                <div class="comment-data__profile-name">
-                                    {{ $partner->user_name }}
+                                <div class="message__control">
+                                    <button type="button" onclick="showEditForm({{ $chatMessage->id }})" class="text-btn">編集</button>
+                                    <form action="/chat/{{ $thisItem->id }}/delete" method="post">
+                                        @csrf
+                                        <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
+                                        <input type="hidden" name="message_id" value="{{ $chatMessage->id }}">
+                                        <button class="text-btn" type="submit">削除</button>
+                                    </form>
                                 </div>
                             </div>
-                            <div class="comment-data__content">
-                                @if ($chatMessage->image !== null)
-                                    <img src="{{ $chatMessage->imageUrl() }}">
-                                @endif
-                                <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
+                        </div>
+                    @else
+                        <div class="message">
+                            @include('partials.avatar', ['image' => $partner->profile_image, 'name' => $partner->user_name])
+                            <div class="message__body">
+                                <p class="message__name">{{ $partner->user_name }}</p>
+                                <div class="message__text">
+                                    @if ($chatMessage->image !== null)
+                                        <img src="{{ $chatMessage->imageUrl() }}" alt="添付画像">
+                                    @endif
+                                    <div>{!! nl2br(htmlspecialchars($chatMessage->message)) !!}</div>
+                                </div>
                             </div>
-                        @endif
-                    </div>
+                        </div>
+                    @endif
                 @endforeach
-                <div class="create-area">
-                    {{-- エラーは入力欄の上に出す。編集中のエラーは該当メッセージの側に出す --}}
-                    @unless ($editingMessageId)
-                        @error('message')
-                            <div class="form-item__error">{{ $message }}</div>
-                        @enderror
-                    @endunless
-                    @error('image')
+            </div>
+            <div class="chat__create">
+                {{-- エラーは入力欄の上に出す。編集中のエラーは該当メッセージの側に出す --}}
+                @unless ($editingMessageId)
+                    @error('message')
                         <div class="form-item__error">{{ $message }}</div>
                     @enderror
-                    @error('score')
-                        <div class="form-item__error">{{ $message }}</div>
-                    @enderror
-                    <form action="/chat/{{ $thisItem->id }}/create" class="create-form" method="post" enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
-                        <textarea id="chatInput" class="form-item__textarea" name="message" placeholder="取引メッセージを記入してください">{{ $editingMessageId ? '' : old('message') }}</textarea>
-                        <div class="form-item__img" id="preview">
-                            <label for="item_img" class="form-item__img-msg" id="btn_add-figure">
-                                画像を追加
-                                <input type="file" id="item_img" class="form-item__input" name="image">
-                            </label>
-                        </div>
-                        <div class="form__btn">
-                            <button class="form__btn-submit" type="submit">
-                                <img src="{{ asset('images/send_button.svg') }}" alt="">
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                @endunless
+                @error('image')
+                    <div class="form-item__error">{{ $message }}</div>
+                @enderror
+                @error('score')
+                    <div class="form-item__error">{{ $message }}</div>
+                @enderror
+                <form action="/chat/{{ $thisItem->id }}/create" class="chat__form" method="post" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="chat_id" value="{{ $thisChat->id }}">
+                    <textarea id="chatInput" class="form-item__input" name="message" rows="1" placeholder="取引メッセージを記入してください" aria-label="取引メッセージ">{{ $editingMessageId ? '' : old('message') }}</textarea>
+                    <div class="chat__attach" id="preview">
+                        <label class="btn btn--line file-btn" id="btn_add-figure">
+                            画像を追加
+                            <input type="file" id="item_img" class="visually-hidden" name="image">
+                        </label>
+                    </div>
+                    <button class="chat__send form__btn-submit" type="submit" aria-label="送信する">
+                        <img src="{{ asset('images/send_button.svg') }}" alt="">
+                    </button>
+                </form>
             </div>
         </div>
     </main>
@@ -300,6 +228,15 @@
                 // モーダル表示
                 completeBtn.addEventListener('click', () => {
                     completeModal.style.display = 'flex';
+                    stars[0].focus();
+                });
+
+                // Escキーでも閉じる
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && completeModal.style.display === 'flex') {
+                        completeModal.style.display = 'none';
+                        completeBtn.focus();
+                    }
                 });
 
                 // モーダル外をクリックしたら閉じる
@@ -317,10 +254,12 @@
                     ratingInput.value = rating;
 
                     stars.forEach((s, i) => {
+                        const icon = s.querySelector('img');
+                        s.setAttribute('aria-pressed', String(i === index));
                         if (i < rating) {
-                            s.src = '{{ asset("images/star_sharp_yellow.svg") }}';
+                            icon.src = '{{ asset("images/star_sharp_yellow.svg") }}';
                         } else {
-                            s.src = '{{ asset("images/star_sharp_gray.svg") }}';
+                            icon.src = '{{ asset("images/star_sharp_gray.svg") }}';
                         }
                     });
                 });

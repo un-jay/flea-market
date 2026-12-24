@@ -2,31 +2,22 @@
 <html lang="ja">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>フリマアプリ</title>
-    <link rel="stylesheet" href="{{ asset('css/sanitize.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    @include('partials.head', ['title' => 'ログイン'])
 </head>
 
-<body>
-    <header>
-        <div class="header-inner">
-            <div class="header__ttl">
-                <a href="/"><img src="{{ asset('images/logo.svg') }}" alt="meguri トップページへ"></a>
-            </div>
-        </div>
+<body class="no-menu">
+    <header class="site-header site-header--simple">
+        <a class="site-header__logo" href="/"><img src="{{ asset('images/logo.svg') }}?v=2" alt="meguri トップページへ" width="164" height="32"></a>
     </header>
 
-    <main>
-        <div class="container">
-            <div class="container__ttl">ログイン</div>
-            <form class="login-form" action="/login" method="post">
+    <main class="container">
+        <div class="panel form-panel">
+            <h1 class="form-panel__ttl">ログイン</h1>
+            <form action="/login" method="post">
                 @csrf
                 <div class="form-item">
                     <label class="form-item__ttl" for="email">メールアドレス</label>
-                    <input type="text" class="form-item__input" name="email" value="{{ old('email') }}">
+                    <input type="text" class="form-item__input" id="email" name="email" value="{{ old('email') }}" inputmode="email" autocomplete="username">
                     <div class="form-item__error">
                         @error('email')
                             {{ $message }}
@@ -35,20 +26,16 @@
                 </div>
                 <div class="form-item">
                     <label class="form-item__ttl" for="password">パスワード</label>
-                    <input type="password" class="form-item__input" name="password" value="{{ old('password') }}">
+                    <input type="password" class="form-item__input" id="password" name="password" value="{{ old('password') }}" autocomplete="current-password">
                     <div class="form-item__error">
                         @error('password')
                             {{ $message }}
                         @enderror
                     </div>
                 </div>
-                <div class="form__btn">
-                    <button class="form__btn-submit" type="submit">ログインする</button>
-                </div>
+                <button class="btn form__btn-submit" type="submit">ログインする</button>
             </form>
-            <div class="auth-nav">
-                <a href="/register">会員登録はこちら</a>
-            </div>
+            <p class="form-panel__link"><a href="/register">会員登録はこちら</a></p>
         </div>
     </main>
 </body>
