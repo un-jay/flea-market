@@ -11,7 +11,6 @@
     --error: #b3230c;
     --focus: #0a5cff;
     --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
-    --font-fuda: "M PLUS Rounded 1c", var(--font); /* 一覧の値札の数字 */
 }
 
 body {
@@ -307,16 +306,14 @@ h2 {
     position: absolute;
     left: -8px;
     bottom: -12px;
-    padding: 5px 18px 6px 16px;
+    padding: 3px 18px 4px 16px;
     border: 5px solid #fff;
     border-radius: 30px;
     background: var(--shu);
     color: #fff;
-    font-family: var(--font-fuda);
-    font-size: 32px;
-    font-weight: 900;
+    font-size: 37px;
+    font-weight: 700;
     line-height: 1.1;
-    letter-spacing: -.01em;
     white-space: nowrap;
 }
 
@@ -326,13 +323,12 @@ h2 {
 }
 
 .fuda--long {
-    font-size: 27px;
+    font-size: 32px;
 }
 
 .fuda--sold {
     padding: 7px 20px 8px 18px;
     background: var(--green);
-    font-family: var(--font);
     font-size: 24px;
 }
 
@@ -752,13 +748,13 @@ h2 {
 
     .fuda {
         left: -5px;
-        padding: 4px 14px 5px 13px;
+        padding: 2px 14px 3px 13px;
         border-width: 4px;
-        font-size: 28px;
+        font-size: 32px;
     }
 
     .fuda--long {
-        font-size: 22px;
+        font-size: 27px;
     }
 
     .fuda--sold {
